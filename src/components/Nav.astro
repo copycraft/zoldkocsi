@@ -7,6 +7,12 @@
    The masthead is large and sits in the top-left corner; only the slim nav
    row below it sticks, so the wordmark does not eat the screen when scrolling.
    §16 still holds: "no huge header, no giant whitespace" once scrolled. */
+interface Props {
+  /** Olvasás közben a rovatsor elmarad — csak a fejléc és a keresés marad. */
+  minimal?: boolean;
+}
+const { minimal = false } = Astro.props;
+
 const sections = [
   { label: 'Tesztek', href: '/tesztek/' },
   { label: 'Hírek', href: '/hirek/' },
@@ -29,15 +35,22 @@ const isActive = (href: string) => path.startsWith(href);
       Zöld<span class="text-lime">kocsi</span>
     </a>
 
+    <!-- Ha a rovatsor is látszik, ott van a Keresés — itt fent csak akkor
+         kell, ha az a sor elmarad, vagy ha kicsi a képernyő. -->
     <a
       href="/kereses/"
-      class="label-editorial hidden shrink-0 text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-on-ink sm:block"
-      >Keresés</a
+      class:list={[
+        'label-editorial shrink-0 text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-on-ink',
+        minimal ? 'block' : 'hidden sm:block md:hidden',
+      ]}>Keresés</a
     >
   </div>
 
-  <!-- §16: the compact row is what stays on screen -->
-  <header class="sticky top-0 z-50 border-t border-ink-border bg-ink">
+  <!-- §16: a tomor rovatsor az, ami a kepernyon marad gorgetes kozben.
+       Cikkolvasaskor viszont elmarad: ott a szoveg a fontos, nem a navigacio. -->
+  {
+    !minimal && (
+      <header class="sticky top-0 z-50 border-t border-ink-border bg-ink">
     <nav class="flex h-12 items-center justify-between px-6" aria-label="Főnavigáció">
       <ul class="hidden items-center gap-7 md:flex">
         {
@@ -103,8 +116,10 @@ const isActive = (href: string) => path.startsWith(href);
           ))
         }
       </ul>
-    </div>
-  </header>
+        </div>
+      </header>
+    )
+  }
 </div>
 
 <script>

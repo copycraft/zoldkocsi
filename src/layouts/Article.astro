@@ -44,7 +44,14 @@ const {
   jsonLd,
 } = Astro.props;
 ---
-<Base title={title} description={lead} ogType="article" ogImage={hero.src.src} jsonLd={jsonLd}>
+<Base
+  title={title}
+  description={lead}
+  ogType="article"
+  ogImage={hero.src.src}
+  jsonLd={jsonLd}
+  minimalNav
+>
   <article data-pagefind-body>
     <!-- §19/§20 a fotó a lap tetején, teljes szélességben. Fix képarány,
          hogy a betöltés ne ugráltassa a szöveget (CLS). -->
