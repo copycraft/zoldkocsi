@@ -29,21 +29,27 @@ const isActive = (href: string) => path.startsWith(href);
   <div class="flex items-center justify-between gap-6 px-6 pt-6 pb-4">
     <a
       href="/"
-      class="font-display leading-[0.85] font-bold tracking-[0.02em] text-on-ink uppercase"
-      style="font-size: var(--masthead-size);"
+      class="wordmark font-display font-bold tracking-[0.02em] text-on-ink uppercase"
     >
       Zöld<span class="text-lime">kocsi</span>
     </a>
 
-    <!-- Ha a rovatsor is látszik, ott van a Keresés — itt fent csak akkor
-         kell, ha az a sor elmarad, vagy ha kicsi a képernyő. -->
+    <!-- A kereses a felso savban lakik. A href valodi: JS nelkul a /kereses/
+         oldalra visz, JS-sel a data-search-open felugro nyilik helyette. -->
     <a
       href="/kereses/"
-      class:list={[
-        'label-editorial shrink-0 text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-on-ink',
-        minimal ? 'block' : 'hidden sm:block md:hidden',
-      ]}>Keresés</a
+      data-search-open
+      class="group flex shrink-0 items-center gap-2.5 rounded-(--radius-btn) border border-ink-border px-3.5 py-2 text-on-ink-secondary transition-colors duration-[120ms] ease hover:border-on-ink-muted hover:text-on-ink"
     >
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+        <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span class="label-editorial">Keresés</span>
+      <kbd class="hidden rounded-(--radius-sm) border border-ink-border px-1.5 py-0.5 text-[0.6875rem] font-semibold text-on-ink-muted lg:block">
+        Ctrl K
+      </kbd>
+    </a>
   </div>
 
   <!-- §16: a tomor rovatsor az, ami a kepernyon marad gorgetes kozben.
@@ -74,17 +80,6 @@ const isActive = (href: string) => path.startsWith(href);
             </li>
           ))
         }
-        <li>
-          <a
-            href="/kereses/"
-            class:list={[
-              'label-nav transition-colors duration-[120ms] ease',
-              isActive('/kereses/') ? 'text-lime' : 'text-on-ink-secondary hover:text-on-ink',
-            ]}
-          >
-            Keresés
-          </a>
-        </li>
       </ul>
 
       <!-- when scrolled past the masthead, the sticky row still says who we are -->
