@@ -92,7 +92,11 @@
   /* Chrome heights, derived from the masthead's own type scale so a band can
      subtract them exactly. The wordmark is clamp(2.75rem, 8.5vw, 6rem) at
      line-height .85, inside pt-6 / pb-4 (40px); the nav row is h-12 + 1px. */
-  --masthead-h: calc(clamp(2.75rem, 8.5vw, 6rem) * 0.85 + 40px);
+  /* A wordmark merete EGY helyen van leirva: a Nav is ezt hasznalja, es a
+     sav-magassag szamitas is ebbol indul. Kulonben az egyik atirasa
+     eszrevetlenul elcsusztatna az elso sav magassagat. */
+  --masthead-size: clamp(2.5rem, 7.6vw, 5.375rem);
+  --masthead-h: calc(var(--masthead-size) * 0.85 + 40px);
   --navrow-h: 57px;
   --chrome-h: calc(var(--masthead-h) + var(--navrow-h));
 
