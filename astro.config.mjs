@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import rehypeFigure from './src/lib/rehype-figure.mjs';
 
 export default defineConfig({
   // Canonical URLs, sitemap and JSON-LD are built from this. Override with
@@ -20,6 +21,12 @@ export default defineConfig({
     responsiveStyles: true,
     layout: 'constrained',
     breakpoints: [640, 1024, 1600],
+  },
+
+  markdown: {
+    // A szovegbe tett kepek <figure>+<figcaption> parba kerulnek,
+    // a Markdown cim-reszebol: ![alt](kep.jpg "kepalairas")
+    rehypePlugins: [rehypeFigure],
   },
 
   build: {

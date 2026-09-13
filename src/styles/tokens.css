@@ -11,10 +11,12 @@
    contrast (§62), so type uses --color-lime-ink.
    --------------------------------------------------------------- */
 @theme {
-  /* surfaces */
-  --color-bg: #ffffff;
-  --color-surface: #f3f6f8;
-  --color-surface-2: #e8eef2;
+  /* surfaces — a lap alapja hűvös, kékes fehér (nem tiszta fehér), a
+     kártyák és panelek pedig fehérek: így a kártya elválik az alaptól
+     anélkül, hogy árnyékot kellene raknunk rá (§14). */
+  --color-bg: #eef2f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #e2e9f1;
 
   /* dark chrome — §4.1 navy, now used for nav / feature panels / footer */
   --color-ink: #0b1115;

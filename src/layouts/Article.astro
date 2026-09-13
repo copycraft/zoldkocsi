@@ -1,6 +1,8 @@
 ---
-/* §30 article page order: category · headline · lead · metadata · hero image ·
-   body · measurements · related. §31 reading width. §32 headline scale. */
+/* §30 cikkoldal. A borítókép legfelülre került, a cím és a szöveg alá:
+   a fotó viszi a hatást, a tipográfia a szerkezetet (§68).
+   A szövegoszlop nem középen áll, hanem jobbra tolva — a bal oldali üres
+   sáv szándékos, oda kerül majd a megosztás és a kapcsolódó tartalom. */
 import { Image } from 'astro:assets';
 import Base from './Base.astro';
 import CategoryLabel from '../components/CategoryLabel.astro';
@@ -44,72 +46,70 @@ const {
 ---
 <Base title={title} description={lead} ogType="article" ogImage={hero.src.src} jsonLd={jsonLd}>
   <article data-pagefind-body>
-    <!-- §68: the headline carries the structure, the photo carries the impact.
-         No UI stacked on top of the image. -->
-    <header class="container-read pt-12 pb-8 md:pt-16">
-      <CategoryLabel category={categoryLabel} href={categoryHref} active={ownWork} />
-
-      <h1 class="mt-4 text-h1 text-text">{title}</h1>
-
-      <p class="mt-5 text-lg leading-relaxed text-secondary">{lead}</p>
-
-      <ArticleMeta
-        publishedAt={publishedAt}
-        updatedAt={updatedAt}
-        readingMinutes={readingMinutes}
-        author={author}
-        class="mt-7 border-t border-border pt-5"
+    <!-- §19/§20 a fotó a lap tetején, teljes szélességben. Fix képarány,
+         hogy a betöltés ne ugráltassa a szöveget (CLS). -->
+    <figure class="relative aspect-[4/3] max-h-[74dvh] w-full overflow-hidden bg-surface-2 sm:aspect-[16/10] lg:aspect-[2/1]">
+      <Image
+        src={hero.src}
+        alt={hero.alt}
+        widths={[640, 1024, 1600, 2000]}
+        sizes="100vw"
+        format="avif"
+        loading="eager"
+        fetchpriority="high"
+        decoding="sync"
+        class="h-full w-full object-cover"
       />
-    </header>
-
-    <!-- §19/§20: wide documentary photo, fixed aspect box so CLS stays ~0 -->
-    <figure class="mx-auto max-w-(--container-wide) px-6">
-      <div class="overflow-hidden" style="aspect-ratio: 3 / 2;">
-        <Image
-          src={hero.src}
-          alt={hero.alt}
-          widths={[640, 1024, 1600]}
-          sizes="(min-width: 1400px) 1352px, 100vw"
-          format="avif"
-          loading="eager"
-          fetchpriority="high"
-          decoding="sync"
-          class="h-full w-full object-cover"
-        />
-      </div>
-      {
-        hero.credit && (
-          <figcaption class="container-read mt-3 px-0 text-small text-muted">
-            Fotó: {hero.credit}
-          </figcaption>
-        )
-      }
     </figure>
 
-    <div class="container-read py-12">
-      <div class="prose-zk">
-        <slot />
+    <div class="container-article">
+      <div class="read-col">
+        {
+          hero.credit && (
+            <p class="pt-3 text-small text-muted">Fotó: {hero.credit}</p>
+          )
+        }
+
+        <header class="pt-8 pb-8">
+          <CategoryLabel category={categoryLabel} href={categoryHref} active={ownWork} />
+
+          <h1 class="mt-4 text-h1 text-text">{title}</h1>
+
+          <p class="mt-5 text-lg leading-relaxed text-secondary">{lead}</p>
+
+          <ArticleMeta
+            publishedAt={publishedAt}
+            updatedAt={updatedAt}
+            readingMinutes={readingMinutes}
+            author={author}
+            class="mt-7 border-t border-border pt-5"
+          />
+        </header>
+
+        <div class="prose-zk">
+          <slot />
+        </div>
+
+        <!-- §30: a mérések a szöveg után jönnek -->
+        <slot name="data" />
+        <slot name="after" />
+
+        {
+          tags.length > 0 && (
+            <div class="mt-12 flex flex-wrap gap-2 border-t border-border pt-8">
+              {tags.map((t) => (
+                <Tag label={t} />
+              ))}
+            </div>
+          )
+        }
       </div>
-
-      <!-- §30: measurements follow the body -->
-      <slot name="data" />
-      <slot name="after" />
-
-      {
-        tags.length > 0 && (
-          <div class="mt-12 flex flex-wrap gap-2 border-t border-border pt-8">
-            {tags.map((t) => (
-              <Tag label={t} />
-            ))}
-          </div>
-        )
-      }
     </div>
   </article>
 
   {
     related.length > 0 && (
-      <aside class="container-editorial pb-20">
+      <aside class="container-editorial pt-16 pb-20">
         <SectionHeader title="Kapcsolódó" />
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((item) => (

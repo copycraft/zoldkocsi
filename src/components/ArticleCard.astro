@@ -39,14 +39,14 @@ const {
 const featured = variant === 'featured';
 ---
 <article
-  class="group overflow-hidden rounded-(--radius-md) border border-border bg-bg transition-colors duration-[120ms] ease hover:border-border-light"
+  class="group overflow-hidden rounded-(--radius-md) border border-border bg-surface transition-colors duration-[120ms] ease hover:border-border-light"
 >
   <a href={href} class="block">
     <!-- Compact cards sit in the four-up row under a feature, so they run
          shorter: every pixel here is one the feature does not get. -->
     <div
       class:list={[
-        'relative overflow-hidden bg-surface',
+        'relative overflow-hidden bg-surface-2',
         // On a wide screen a four-up card is wide, and a pure aspect ratio
         // would make it tall enough to starve the feature above it. Capping
         // the height decouples card height from column width.

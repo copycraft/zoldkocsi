@@ -78,6 +78,21 @@
   padding-inline: 1.5rem;
 }
 
+/* A cikk szövegoszlopa: nem középen, hanem jobbra tolva a szerkesztői
+   szélességen belül. A balra maradó üres sáv szándékos — ott kap majd
+   helyet a megosztás és a kapcsolódó tartalom, addig pedig levegő. */
+@utility container-article {
+  max-width: var(--container-editorial);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@utility read-col {
+  max-width: var(--container-read);
+  margin-left: auto;
+  margin-right: 0;
+}
+
 /* §23 / §47 editorial label: 10px, 700, 0.08em, uppercase */
 @utility label-editorial {
   font-family: var(--font-body);
@@ -313,8 +328,22 @@
     color: var(--color-text);
   }
 
-  & img,
+  /* A szövegbe tett képek: lekerekített sarok, alatta a képaláírás.
+     A kép kilóg a szövegoszlopból mindkét irányban — olvasáskor a kép
+     legyen a nagyobb, ne a hasáb szélessége szabja meg. */
   & figure {
+    margin-block: 2.5rem;
+  }
+  & figure img {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-2);
+  }
+  & p > img {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-lg);
     margin-block: 2.5rem;
   }
   & figcaption {
@@ -338,7 +367,7 @@
     font-variant-numeric: tabular-nums;
   }
   & thead th {
-    background: var(--color-surface);
+    background: var(--color-surface-2);
     border-bottom: 1px solid var(--color-border);
     padding: 0.75rem 1rem;
     text-align: left;
@@ -354,11 +383,11 @@
     padding: 0.75rem 1rem;
   }
   & tbody tr:hover td {
-    background: var(--color-surface);
+    background: var(--color-surface-2);
   }
 
   & code {
-    background: var(--color-surface);
+    background: var(--color-surface-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     padding: 0.1em 0.35em;
