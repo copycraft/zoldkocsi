@@ -85,17 +85,24 @@ Ezzel bárki más Cloudflare-bejelentkezést kap, és soha nem ér el a gépig.
 
 ## 3/b. Vagy: csak helyi hálózaton (tunnel nélkül)
 
-Ha nem akarsz publikus admint, ez a legegyszerűbb út. Az -ben:
+Ha nem akarsz publikus admint, ez a legegyszerűbb út. Az `infra/.env`-ben:
 
-
+```
+CMS_BIND=0.0.0.0
+PUBLIC_URL=
+```
 
 Majd:
 
+```bash
+docker compose -f infra/docker-compose.yml stop cloudflared
+docker compose -f infra/docker-compose.yml up -d cms
+```
 
+Az admin ezután a `http://<szerver-ip>:3001/admin` címen érhető el a LAN-ról.
 
-Az admin ezután a  címen érhető el a LAN-ról.
-A  üresen hagyása fontos: így a Payload relatív URL-eket használ,
-és IP-címen is működik a bejelentkezés (különben CSRF-hibára fut).
+A `PUBLIC_URL` üresen hagyása itt nem stílus kérdése: enélkül a Payload abszolút
+URL-t várna, és IP-címen CSRF-hibára futna a bejelentkezés.
 
 > **Amit tudni kell:** ezzel a helyi hálózat MINDEN gépe eléri az admint, és
 > az egyetlen védelem a Payload saját bejelentkezése. Otthoni hálózaton ez
