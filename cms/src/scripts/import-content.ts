@@ -180,3 +180,9 @@ console.log(
   '\n' + created + ' importálva, ' + skipped + ' kihagyva, ' + failed + ' hiba.',
 );
 process.exit(failed > 0 ? 1 : 0);
+
+// Ez a fájl csak dinamikus importokat használ (a .env-nek a payload.config
+// kiértékelése ELŐTT kell betöltődnie), így nem maradt benne statikus import.
+// Enélkül a TypeScript globális scriptnek venné, és a két script top-level
+// konstansai ütköznének egymással.
+export {};
