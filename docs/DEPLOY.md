@@ -83,6 +83,28 @@ Ezzel bárki más Cloudflare-bejelentkezést kap, és soha nem ér el a gépig.
 
 ---
 
+## 3/b. Vagy: csak helyi hálózaton (tunnel nélkül)
+
+Ha nem akarsz publikus admint, ez a legegyszerűbb út. Az -ben:
+
+
+
+Majd:
+
+
+
+Az admin ezután a  címen érhető el a LAN-ról.
+A  üresen hagyása fontos: így a Payload relatív URL-eket használ,
+és IP-címen is működik a bejelentkezés (különben CSRF-hibára fut).
+
+> **Amit tudni kell:** ezzel a helyi hálózat MINDEN gépe eléri az admint, és
+> az egyetlen védelem a Payload saját bejelentkezése. Otthoni hálózaton ez
+> ésszerű. Ne told ki portátirányítással az internetre — ha kívülről is kell,
+> akkor tunnel + Access, vagy Tailscale.
+
+A publikálás ettől függetlenül működik: a szerver **kifelé** tölti fel a kész
+oldalt a Cloudflare Pagesre, nem befelé fogad kérést.
+
 ## 4. A gép beindítása
 
 ```bash
