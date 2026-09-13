@@ -42,6 +42,13 @@ const fullTitle = title === 'Zöldkocsi' ? title : `${title} — Zöldkocsi`;
     />
     <meta name="theme-color" content="#0B1115" />
 
+    <!-- A wordmark ket kezdobetuje, valodi Space Grotesk 700-bol renderelve.
+         A .ico 16/32/48-at is tartalmaz: a bongeszo a sajat merete szerint
+         valaszt, igy 16 pixelen sem lesz elmosodott.
+         Ujragyartas: public/_favicon-render.html + scripts/make-favicons.mjs -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
     <!-- Only the display face is preloaded: it paints the headline, which is the LCP element -->
     <link
       rel="preload"

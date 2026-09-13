@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <title>favicon render</title>
+    <style>
+      /* Ugyanaz a fájl, amit az oldal is használ — nem hasonló betű, hanem AZ. */
+      @font-face {
+        font-family: 'Space Grotesk';
+        font-weight: 700;
+        font-display: block;
+        src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+      }
+      /* Az Ö és az ű a latin-ext alkeszletben van — enelkul negyzetek lennenek. */
+      @font-face {
+        font-family: 'Space Grotesk';
+        font-weight: 700;
+        font-display: block;
+        src: url('/fonts/space-grotesk-latin-ext.woff2') format('woff2');
+        unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB;
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 100 900;
+        font-display: block;
+        src: url('/fonts/inter-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-weight: 100 900;
+        font-display: block;
+        src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+        unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB;
+      }
+      body {
+        margin: 0;
+        background: #333;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" width="1024" height="1024"></canvas>
+    <canvas id="og" width="1200" height="630"></canvas>
+    <script>
+      window.renderIcon = async function () {
+        await document.fonts.load('700 600px "Space Grotesk"');
+        await document.fonts.ready;
+
+        const c = document.getElementById('c');
+        const x = c.getContext('2d');
+        const S = 1024;
+
+        // §4.1 ink alap: a sotet negyzet vilagos es sotet bongeszofulon is mukodik
+        x.fillStyle = '#0B1115';
+        x.fillRect(0, 0, S, S);
+
+        // Nagyobb glifak: 16 pixeles fulon minden kihasznalt pixel szamit.
+        x.font = '700 760px "Space Grotesk"';
+        x.textBaseline = 'alphabetic';
+
+        const wZ = x.measureText('Z').width;
+        const wK = x.measureText('K').width;
+        // Szorosabb koz az alapertelmezettnel: kis meretben igy olvashato marad
+        const kern = -44;
+        const total = wZ + kern + wK;
+
+        // Vizszintesen a TENYLEGES festekre kozepezunk, nem a betuszelessegre:
+        // a Z bal oldali es a K jobb oldali tulnyulasa kulonben jobbra tolna.
+        const m = x.measureText('ZK');
+        const inkLeft = -m.actualBoundingBoxLeft;
+        const inkRight = m.actualBoundingBoxRight;
+        const inkW = inkRight - inkLeft;
+        const startX = (S - inkW) / 2 - inkLeft;
+
+        // Fuggolegesen a nagybetuk tetejere es aljara, nem a sortavolsagra.
+        const capH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+        const baseY = (S + capH) / 2 - m.actualBoundingBoxDescent;
+
+        x.fillStyle = '#F0F2F1';
+        x.fillText('Z', startX, baseY);
+
+        x.fillStyle = '#B8D94E';
+        x.fillText('K', startX + wZ + kern, baseY);
+
+        return c.toDataURL('image/png');
+      };
+
+      /**
+       * Alapertelmezett megosztokep (1200x630). Ez latszik, ha egy oldalnak
+       * nincs sajat boritokepe — a Facebook, a Messenger es a Slack ezt mutatja.
+       */
+      window.renderOg = async function () {
+        await document.fonts.load('700 96px "Space Grotesk"');
+        await document.fonts.load('400 34px "Inter"');
+        await document.fonts.load('700 26px "Inter"');
+        await document.fonts.ready;
+
+        const c = document.getElementById('og');
+        const x = c.getContext('2d');
+        const W = 1200;
+        const H = 630;
+
+        x.fillStyle = '#0B1115';
+        x.fillRect(0, 0, W, H);
+
+        // §18 technikai racs, alig lathatoan
+        x.strokeStyle = 'rgba(255,255,255,0.03)';
+        x.lineWidth = 1;
+        for (let p = 40; p < W; p += 40) {
+          x.beginPath();
+          x.moveTo(p + 0.5, 0);
+          x.lineTo(p + 0.5, H);
+          x.stroke();
+        }
+        for (let p = 40; p < H; p += 40) {
+          x.beginPath();
+          x.moveTo(0, p + 0.5);
+          x.lineTo(W, p + 0.5);
+          x.stroke();
+        }
+
+        const L = 96;
+
+        // §47 rovatcimke, lime
+        x.font = '700 26px "Inter"';
+        x.letterSpacing = '4px';
+        x.fillStyle = '#B8D94E';
+        x.fillText('ELEKTROMOS AUTÓK', L, 210);
+        x.letterSpacing = '0px';
+
+        // A wordmark, ugyanugy ketszinu, mint a fejlecben
+        x.font = '700 104px "Space Grotesk"';
+        const wZold = x.measureText('ZÖLD').width;
+        x.fillStyle = '#F0F2F1';
+        x.fillText('ZÖLD', L, 330);
+        x.fillStyle = '#B8D94E';
+        x.fillText('KOCSI', L + wZold, 330);
+
+        // A lap egymondatos allitasa
+        x.font = '400 34px "Inter"';
+        x.fillStyle = '#9BA7AC';
+        x.fillText('Nem azt mondjuk, hogy jó. Megmérjük.', L, 410);
+
+        // §42 vekony lime vonal, mint a sav-fejleceknel
+        x.fillStyle = '#B8D94E';
+        x.fillRect(L, 470, 220, 5);
+
+        return c.toDataURL('image/png');
+      };
+    </script>
+  </body>
+</html>
