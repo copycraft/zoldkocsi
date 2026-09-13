@@ -78,8 +78,8 @@
   padding-inline: 1.5rem;
 }
 
-/* A cikk szövegoszlopa: nem középen, hanem jobbra tolva a szerkesztői
-   szélességen belül. A balra maradó üres sáv szándékos — ott kap majd
+/* A cikk szövegoszlopa: nem középen, hanem balra tolva a szerkesztői
+   szélességen belül. A jobbra maradó üres sáv szándékos — ott kap majd
    helyet a megosztás és a kapcsolódó tartalom, addig pedig levegő. */
 @utility container-article {
   max-width: var(--container-editorial);
@@ -89,8 +89,8 @@
 
 @utility read-col {
   max-width: var(--container-read);
-  margin-left: auto;
-  margin-right: 0;
+  margin-left: 0;
+  margin-right: auto;
 }
 
 /* §23 / §47 editorial label: 10px, 700, 0.08em, uppercase */
@@ -100,6 +100,17 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* A rovatsor nagyobb betuvel, mint a kis cimkek: ez navigacio, nem metaadat.
+   A §8 metaadat-savja 10-12px, ez tudatosan fole megy. */
+@utility label-nav {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
   text-transform: uppercase;
 }
 
@@ -393,4 +404,54 @@
     padding: 0.1em 0.35em;
     font-size: 0.9em;
   }
+}
+
+/* Nagyított kép a cikkekben. A sötét fátyol az ink szín, nem fekete (§4.1). */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: rgb(11 17 21 / 0.94);
+  cursor: zoom-out;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 85dvh;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+.lightbox__caption {
+  max-width: 60ch;
+  color: var(--color-on-ink-secondary);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-ink);
+  font-size: 2.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+.lightbox__close:hover {
+  color: var(--color-lime);
+}
+
+/* A cikkbeli kepek kattinthatosaga latszodjon is */
+.prose-zk img {
+  cursor: zoom-in;
 }

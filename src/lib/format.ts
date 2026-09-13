@@ -12,7 +12,19 @@ const dateShort = new Intl.DateTimeFormat('hu-HU', {
   day: '2-digit',
 });
 
+const dateTime = new Intl.DateTimeFormat('hu-HU', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 export const formatDate = (d: Date) => dateLong.format(d);
+
+/** "2026. 09. 13. 17:41" — ha nincs pontos ora, csak a nap latszik. */
+export const formatDateTime = (d: Date) =>
+  d.getHours() === 0 && d.getMinutes() === 0 ? dateShort.format(d) : dateTime.format(d);
 export const formatDateShort = (d: Date) => dateShort.format(d);
 export const isoDate = (d: Date) => d.toISOString();
 

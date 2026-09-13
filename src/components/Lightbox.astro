@@ -1,0 +1,61 @@
+---
+/* A cikk szövegében lévő képek kinagyíthatók.
+   Nincs könyvtár hozzá: ~1 kB saját kód, és csak a cikkoldalakon tölt be.
+   §53: a mozgás visszafogott, és a prefers-reduced-motion-t a global.css
+   globálisan kikapcsolja. */
+---
+<div id="lightbox" hidden class="lightbox" role="dialog" aria-modal="true" aria-label="Nagyított kép">
+  <button type="button" class="lightbox__close" aria-label="Bezárás">&times;</button>
+  <img id="lightbox-img" alt="" />
+  <p id="lightbox-caption" class="lightbox__caption"></p>
+</div>
+
+<script>
+  const box = document.getElementById('lightbox') as HTMLElement | null;
+  const img = document.getElementById('lightbox-img') as HTMLImageElement | null;
+  const caption = document.getElementById('lightbox-caption') as HTMLElement | null;
+  if (!box || !img || !caption) throw new Error('lightbox hianyzik');
+
+  let lastFocus: HTMLElement | null = null;
+
+  const open = (source: HTMLImageElement) => {
+    // currentSrc: a bongeszo altal tenylegesen valasztott valtozat a srcset-bol,
+    // tehat a nagyitas nem tolt le ujra egy masik meretet.
+    img.src = source.currentSrc || source.src;
+    img.alt = source.alt;
+
+    const figcaption = source.closest('figure')?.querySelector('figcaption');
+    caption.textContent = figcaption?.textContent ?? '';
+    caption.hidden = !caption.textContent;
+
+    lastFocus = document.activeElement as HTMLElement;
+    box.hidden = false;
+    document.body.style.overflow = 'hidden';
+    (box.querySelector('.lightbox__close') as HTMLElement)?.focus();
+  };
+
+  const close = () => {
+    box.hidden = true;
+    img.src = '';
+    document.body.style.overflow = '';
+    lastFocus?.focus();
+  };
+
+  // Esemenydelegalas: a kepek a Markdownbol jonnek, nem tudunk elore
+  // mindegyikre figyelot rakni.
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+
+    if (box.contains(target)) {
+      close();
+      return;
+    }
+
+    const clicked = target.closest('.prose-zk img') as HTMLImageElement | null;
+    if (clicked) open(clicked);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !box.hidden) close();
+  });
+</script>

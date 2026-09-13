@@ -125,12 +125,14 @@ export async function writeEntry(kind: Kind, doc: any): Promise<string> {
   const common = {
     title: doc.title,
     lead: doc.lead,
-    publishedAt: isoDay(doc.publishedAt),
+    // Teljes idobelyeg, nem csak a nap: a cikkoldal szerzoi sora kiirja az
+    // orat is, es egy hirnel az szamit. A nap alapu osszehasonlitas lent marad.
+    publishedAt: doc.publishedAt ? new Date(doc.publishedAt).toISOString() : undefined,
     // Only a genuinely later DAY counts as an update; every save bumps the
     // timestamp, and "Frissítve" on a same-day first publish is just noise.
     updatedAt:
       doc.updatedAt && isoDay(doc.updatedAt) !== isoDay(doc.publishedAt)
-        ? isoDay(doc.updatedAt)
+        ? new Date(doc.updatedAt).toISOString()
         : undefined,
     author: doc.author,
     readingMinutes: doc.readingMinutes,

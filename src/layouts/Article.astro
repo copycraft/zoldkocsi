@@ -6,7 +6,8 @@
 import { Image } from 'astro:assets';
 import Base from './Base.astro';
 import CategoryLabel from '../components/CategoryLabel.astro';
-import ArticleMeta from '../components/ArticleMeta.astro';
+import Byline from '../components/Byline.astro';
+import Lightbox from '../components/Lightbox.astro';
 import Tag from '../components/Tag.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
@@ -78,18 +79,28 @@ const {
         }
 
         <header class="pt-8 pb-8">
+          {
+            tags.length > 0 && (
+              <div class="mb-5 flex flex-wrap gap-2">
+                {tags.map((t) => (
+                  <Tag label={t} />
+                ))}
+              </div>
+            )
+          }
+
           <CategoryLabel category={categoryLabel} href={categoryHref} active={ownWork} />
 
           <h1 class="mt-4 text-h1 text-text">{title}</h1>
 
           <p class="mt-5 text-lg leading-relaxed text-secondary">{lead}</p>
 
-          <ArticleMeta
+          <Byline
+            author={author}
             publishedAt={publishedAt}
             updatedAt={updatedAt}
             readingMinutes={readingMinutes}
-            author={author}
-            class="mt-7 border-t border-border pt-5"
+            class="mt-8 border-t border-border pt-6"
           />
         </header>
 
@@ -101,18 +112,11 @@ const {
         <slot name="data" />
         <slot name="after" />
 
-        {
-          tags.length > 0 && (
-            <div class="mt-12 flex flex-wrap gap-2 border-t border-border pt-8">
-              {tags.map((t) => (
-                <Tag label={t} />
-              ))}
-            </div>
-          )
-        }
       </div>
     </div>
   </article>
+
+  <Lightbox />
 
   {
     related.length > 0 && (

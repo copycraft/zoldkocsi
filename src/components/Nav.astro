@@ -51,8 +51,13 @@ const isActive = (href: string) => path.startsWith(href);
   {
     !minimal && (
       <header class="sticky top-0 z-50 border-t border-ink-border bg-ink">
-    <nav class="flex h-12 items-center justify-between px-6" aria-label="Főnavigáció">
-      <ul class="hidden items-center gap-7 md:flex">
+    <nav
+      class="flex h-14 items-center justify-between px-6 lg:px-10"
+      aria-label="Főnavigáció"
+    >
+      <!-- flex-1 + justify-between: a rovatok a teljes sorban szetterulnek,
+           nem egy csokorban ulnek balra. -->
+      <ul class="hidden flex-1 items-center justify-between md:flex">
         {
           sections.map((s) => (
             <li>
@@ -60,7 +65,7 @@ const isActive = (href: string) => path.startsWith(href);
                 href={s.href}
                 aria-current={isActive(s.href) ? 'page' : undefined}
                 class:list={[
-                  'label-editorial transition-colors duration-[120ms] ease',
+                  'label-nav transition-colors duration-[120ms] ease',
                   isActive(s.href) ? 'text-lime' : 'text-on-ink-secondary hover:text-on-ink',
                 ]}
               >
@@ -69,6 +74,17 @@ const isActive = (href: string) => path.startsWith(href);
             </li>
           ))
         }
+        <li>
+          <a
+            href="/kereses/"
+            class:list={[
+              'label-nav transition-colors duration-[120ms] ease',
+              isActive('/kereses/') ? 'text-lime' : 'text-on-ink-secondary hover:text-on-ink',
+            ]}
+          >
+            Keresés
+          </a>
+        </li>
       </ul>
 
       <!-- when scrolled past the masthead, the sticky row still says who we are -->
@@ -79,14 +95,6 @@ const isActive = (href: string) => path.startsWith(href);
       >
         Zöld<span class="text-lime">kocsi</span>
       </a>
-
-      <a
-        href="/kereses/"
-        class:list={[
-          'label-editorial hidden transition-colors duration-[120ms] ease md:block',
-          isActive('/kereses/') ? 'text-lime' : 'text-on-ink-secondary hover:text-on-ink',
-        ]}>Keresés</a
-      >
 
       <button
         type="button"

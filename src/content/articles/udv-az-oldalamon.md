@@ -1,7 +1,7 @@
 ---
 title: "Üdv az oldalamon!"
 lead: "Ez itt a Zöld Kocsi.hu- ahol általában elektromos autokrol írok de néha nem!"
-publishedAt: "2026-09-13"
+publishedAt: "2026-09-13T16:00:32.648Z"
 author: Vastag Koppány
 readingMinutes: 1
 category: hírek

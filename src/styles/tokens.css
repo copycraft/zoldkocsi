@@ -93,7 +93,7 @@
      subtract them exactly. The wordmark is clamp(2.75rem, 8.5vw, 6rem) at
      line-height .85, inside pt-6 / pb-4 (40px); the nav row is h-12 + 1px. */
   --masthead-h: calc(clamp(2.75rem, 8.5vw, 6rem) * 0.85 + 40px);
-  --navrow-h: 49px;
+  --navrow-h: 57px;
   --chrome-h: calc(var(--masthead-h) + var(--navrow-h));
 
   /* §11 containers */

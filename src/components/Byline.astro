@@ -1,0 +1,46 @@
+---
+/* §33 szerzői sor: kerek monogram, név, alatta a közzététel ideje.
+   A név nem lime: a §69 szerint a lime a saját mérésünket és az aktív
+   állapotot jelöli, nem díszítés. A monogram adja a színt. */
+import { formatDateTime, isoDate } from '../lib/format';
+
+interface Props {
+  author: string;
+  publishedAt: Date;
+  updatedAt?: Date;
+  readingMinutes: number;
+  class?: string;
+}
+const { author, publishedAt, updatedAt, readingMinutes, class: cls = '' } = Astro.props;
+
+/** "Vastag Koppány" -> "VK". Egy szóból az első két betű. */
+const initials = author
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((w) => w[0])
+  .join('')
+  .slice(0, 2)
+  .toUpperCase();
+---
+<div class:list={['flex items-center gap-4', cls]}>
+  <span
+    class="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-base font-bold text-lime select-none"
+    aria-hidden="true">{initials}</span
+  >
+
+  <div class="flex min-w-0 flex-col">
+    <span class="font-display text-base font-bold text-text">{author}</span>
+    <span class="text-small text-muted">
+      Közzétéve: <time datetime={isoDate(publishedAt)}>{formatDateTime(publishedAt)}</time>
+      <span class="mx-1 text-border-light">·</span>{readingMinutes} perc olvasás
+      {
+        updatedAt && (
+          <>
+            <span class="mx-1 text-border-light">·</span>frissítve{' '}
+            <time datetime={isoDate(updatedAt)}>{formatDateTime(updatedAt)}</time>
+          </>
+        )
+      }
+    </span>
+  </div>
+</div>
