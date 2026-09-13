@@ -58,6 +58,12 @@ PAYLOAD_SECRET=$(openssl rand -hex 32)
 # Cloudflare Zero Trust -> Networks -> Tunnels -> a tunnel tokenje
 TUNNEL_TOKEN=
 
+# A nyilvános cím, amin az admin elérhető. Üresen: bármelyik hostnév jó.
+PUBLIC_URL=
+
+# 0.0.0.0, ha a tunnel másik gépen fut (akkor kell elé hitelesítés).
+CMS_BIND=127.0.0.1
+
 # Publikálás után lefutó parancs. Üresen hagyva nincs automatikus deploy.
 DEPLOY_COMMAND=
 EOF

@@ -12,8 +12,17 @@ import { Articles } from './collections/Articles';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+/** Üres string is számítson hiányzónak, ne "" hostnévnek. */
+const SERVER_URL = process.env.PAYLOAD_PUBLIC_SERVER_URL || undefined;
+
 export default buildConfig({
-  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || 'http://localhost:3001',
+  // Üresen hagyva a Payload relatív URL-eket használ, és az admin bármelyik
+  // hostnéven működik (IP, saját tunnel, több domain). Ha be van állítva, a
+  // CSRF-ellenőrzés is ehhez a címhez kötődik — rossz érték esetén a
+  // bejelentkezés hasal el, ezért inkább üres az alapértelmezés.
+  serverURL: SERVER_URL,
+  csrf: SERVER_URL ? [SERVER_URL] : [],
+  cors: SERVER_URL ? [SERVER_URL] : [],
 
   admin: {
     user: Users.slug,

@@ -33,14 +33,20 @@ services:
     environment:
       DATABASE_URI: postgres://zoldkocsi:${POSTGRES_PASSWORD}@postgres:5432/zoldkocsi
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set PAYLOAD_SECRET in infra/.env}
-      PAYLOAD_PUBLIC_SERVER_URL: https://admin.zoldkocsi.hu
+      # A nyilvános cím, amin az admin elérhető. Üresen hagyva a Payload
+      # relatív URL-eket használ, így bármelyik hostnéven működik — ez a
+      # legrugalmasabb, ha saját tunnelen vagy proxyn keresztül teszed ki.
+      PAYLOAD_PUBLIC_SERVER_URL: ${PUBLIC_URL:-}
       ASTRO_ROOT: /site
       DEPLOY_COMMAND: ${DEPLOY_COMMAND:-}
     volumes:
       # The CMS writes Markdown and uploads straight into the Astro project.
       - ../:/site
     ports:
-      - '127.0.0.1:3001:3001'
+      # Alapból csak loopback: a tunnel ugyanezen a gépen fut.
+      # Ha a tunnel vagy a proxy MÁSIK gépen van, tedd CMS_BIND=0.0.0.0-ra
+      # — de akkor tegyél elé hitelesítést, mert a LAN egésze eléri.
+      - '${CMS_BIND:-127.0.0.1}:3001:3001'
 
   # Outbound-only connection to Cloudflare. No port forwarding, survives a
   # changing home IP, and Cloudflare Access gates who reaches the admin.
