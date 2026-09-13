@@ -81,6 +81,19 @@ else
   echo "▸ nincs tunnel token — csak a Postgres és a CMS indul"
 fi
 
+# ----------------------------------------------------------- UDP puffer
+# A cloudflared QUIC-ot használ, és nagyobb UDP fogadópuffert szeretne.
+# Enélkül működik, csak figyelmeztet és kevésbé hatékony nagy forgalomnál.
+if [ "$(sysctl -n net.core.rmem_max 2>/dev/null || echo 0)" -lt 7500000 ]; then
+  echo "▸ UDP fogadópuffer megemelése (QUIC)"
+  sysctl -w net.core.rmem_max=7500000 >/dev/null
+  sysctl -w net.core.wmem_max=7500000 >/dev/null
+  grep -q "^net.core.rmem_max" /etc/sysctl.conf ||
+    printf "net.core.rmem_max=7500000
+net.core.wmem_max=7500000
+" >> /etc/sysctl.conf
+fi
+
 # --------------------------------------------------------------- indítás
 echo "▸ konténerek indítása"
 cd infra
