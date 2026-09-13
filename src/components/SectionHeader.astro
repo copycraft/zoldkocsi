@@ -1,0 +1,24 @@
+---
+/* §42 dividers + §47 labels: every homepage band opens the same way. */
+interface Props {
+  title: string;
+  href?: string;
+  linkLabel?: string;
+  /** Lime label for Zöldkocsi's own work (§69); neutral otherwise. */
+  own?: boolean;
+}
+const { title, href, linkLabel = 'Összes', own = false } = Astro.props;
+---
+<div class="flex items-baseline justify-between gap-4 border-b border-border pb-4">
+  <h2 class:list={['label-editorial', own ? 'text-lime' : 'text-secondary']}>{title}</h2>
+  {
+    href && (
+      <a
+        href={href}
+        class="text-small text-muted transition-colors duration-[120ms] ease hover:text-text"
+      >
+        {linkLabel} <span aria-hidden="true">→</span>
+      </a>
+    )
+  }
+</div>

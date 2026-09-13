@@ -1,0 +1,61 @@
+---
+/* A compact horizontal row: small thumbnail, category, headline.
+   Used in the right-hand rail of the mosaic layout, where a full card would
+   waste vertical space. §21 card language, just laid on its side. */
+import { Image } from 'astro:assets';
+import CategoryLabel from './CategoryLabel.astro';
+import { formatDateShort, isoDate } from '../lib/format';
+
+interface Props {
+  href: string;
+  title: string;
+  category: string;
+  ownWork?: boolean;
+  publishedAt: Date;
+  readingMinutes: number;
+  image: ImageMetadata;
+  alt: string;
+}
+const {
+  href,
+  title,
+  category,
+  ownWork = false,
+  publishedAt,
+  readingMinutes,
+  image,
+  alt,
+} = Astro.props;
+---
+<article class="group border-b border-border last:border-0">
+  <a href={href} class="flex items-start gap-4 py-3.5">
+    <div
+      class="relative w-[104px] shrink-0 overflow-hidden rounded-(--radius-sm) bg-surface"
+      style="aspect-ratio: 4 / 3;"
+    >
+      <Image
+        src={image}
+        alt={alt}
+        widths={[208, 320]}
+        sizes="104px"
+        format="avif"
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition duration-[180ms] ease group-hover:brightness-105"
+      />
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-1.5">
+      <CategoryLabel category={category} active={ownWork} onCardHover />
+      <h3
+        class="line-clamp-3 font-display text-[0.9375rem] leading-snug font-semibold text-text/85 transition-colors duration-[120ms] ease group-hover:text-text"
+      >
+        {title}
+      </h3>
+      <p class="text-small text-muted">
+        <time datetime={isoDate(publishedAt)}>{formatDateShort(publishedAt)}</time>
+        <span class="mx-1 text-border-light">·</span>{readingMinutes} perc
+      </p>
+    </div>
+  </a>
+</article>

@@ -1,0 +1,31 @@
+---
+/* §33 — "2026. 09. 12. · 8 perc · Kovács Péter", muted. */
+import { formatDateShort, isoDate } from '../lib/format';
+
+interface Props {
+  publishedAt: Date;
+  updatedAt?: Date;
+  readingMinutes: number;
+  author: string;
+  class?: string;
+}
+const { publishedAt, updatedAt, readingMinutes, author, class: cls = '' } = Astro.props;
+const Dot = '·';
+---
+<div class:list={['flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-muted', cls]}>
+  <time datetime={isoDate(publishedAt)}>{formatDateShort(publishedAt)}</time>
+  <span class="text-border-light">{Dot}</span>
+  <span>{readingMinutes} perc</span>
+  <span class="text-border-light">{Dot}</span>
+  <span class="text-secondary">{author}</span>
+  {
+    updatedAt && (
+      <>
+        <span class="text-border-light">{Dot}</span>
+        <span>
+          frissítve <time datetime={isoDate(updatedAt)}>{formatDateShort(updatedAt)}</time>
+        </span>
+      </>
+    )
+  }
+</div>

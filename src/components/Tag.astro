@@ -1,0 +1,10 @@
+---
+/* §24 — transparent, thin border, understated. Never a colourful pill. */
+interface Props {
+  label: string;
+  href?: string;
+}
+const { label, href } = Astro.props;
+const El = href ? 'a' : 'span';
+---
+<El {...href ? { href } : {}} class="tag-zk">{label}</El>

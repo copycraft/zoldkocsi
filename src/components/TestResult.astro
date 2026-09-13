@@ -1,0 +1,72 @@
+---
+/* §29 test result component — the credibility block.
+   surface #121A20, border #28343A, our measured values in lime. */
+import DataFigure from './DataFigure.astro';
+import { num, deviation } from '../lib/format';
+
+interface Props {
+  measurements: {
+    consumption: { real: number; wltp?: number; unit: string };
+    range: { real: number; claimed?: number };
+    charging: { tenToEighty: number; peakKw: number; acKw?: number };
+    conditions?: { ambientC?: number; route?: string };
+  };
+}
+const { measurements: m } = Astro.props;
+
+const rangeDev = deviation(m.range.real, m.range.claimed);
+const consDev = m.consumption.wltp ? deviation(m.consumption.real, m.consumption.wltp) : null;
+---
+<section class="border border-border bg-surface" aria-label="Valós mérési eredmények">
+  <!-- §47 editorial label, lime: this is our own measurement -->
+  <header class="border-b border-border px-6 py-3">
+    <h2 class="label-editorial text-lime">Valós mérés</h2>
+  </header>
+
+  <div class="grid gap-8 px-6 py-7 sm:grid-cols-3">
+    <DataFigure
+      label="Valós fogyasztás"
+      value={num(m.consumption.real, 1)}
+      unit="kWh / 100 km"
+      note={m.consumption.wltp
+        ? `WLTP ${num(m.consumption.wltp, 1)}${consDev ? ` · ${consDev.label}` : ''}`
+        : undefined}
+      noteTone="technical"
+      accent
+      size="lg"
+    />
+    <DataFigure
+      label="Valós hatótáv"
+      value={num(m.range.real)}
+      unit="km"
+      note={m.range.claimed
+        ? `Gyári ${num(m.range.claimed)} km${rangeDev ? ` · ${rangeDev.label}` : ''}`
+        : undefined}
+      noteTone="technical"
+      accent
+      size="lg"
+    />
+    <DataFigure
+      label="Valós töltés"
+      value={num(m.charging.tenToEighty)}
+      unit="perc"
+      note={`10 → 80% · csúcs ${num(m.charging.peakKw)} kW`}
+      noteTone="technical"
+      accent
+      size="lg"
+    />
+  </div>
+
+  {
+    m.conditions && (m.conditions.route || m.conditions.ambientC != null) && (
+      <footer class="border-t border-border px-6 py-3 text-small text-muted">
+        {[
+          m.conditions.route,
+          m.conditions.ambientC != null ? `${num(m.conditions.ambientC)} °C` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </footer>
+    )
+  }
+</section>

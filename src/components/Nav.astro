@@ -1,0 +1,118 @@
+---
+/* §15 / §16 / §51 — masthead + compact nav row, on the §4.1 navy.
+   On a white page the navy header is the brand anchor.
+   §15 colours: nav #9BA7AC, hover #F0F2F1, active #B8D94E.
+   §57: no backdrop blur anywhere. The header is opaque.
+
+   The masthead is large and sits in the top-left corner; only the slim nav
+   row below it sticks, so the wordmark does not eat the screen when scrolling.
+   §16 still holds: "no huge header, no giant whitespace" once scrolled. */
+const sections = [
+  { label: 'Tesztek', href: '/tesztek/' },
+  { label: 'Hírek', href: '/hirek/' },
+  { label: 'Vélemény', href: '/velemeny/' },
+  { label: 'Töltés', href: '/toltes/' },
+  { label: 'Útmutató', href: '/utmutato/' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(href);
+---
+<div class="on-ink bg-ink">
+  <!-- masthead: the wordmark, big, in the actual top-left corner.
+       Full-bleed rather than container-aligned, so it sits against the edge. -->
+  <div class="flex items-center justify-between gap-6 px-6 pt-6 pb-4">
+    <a
+      href="/"
+      class="font-display leading-[0.85] font-bold tracking-[0.02em] text-on-ink uppercase"
+      style="font-size: clamp(2.75rem, 8.5vw, 6rem);"
+    >
+      Zöld<span class="text-lime">kocsi</span>
+    </a>
+
+    <a
+      href="/kereses/"
+      class="label-editorial hidden shrink-0 text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-on-ink sm:block"
+      >Keresés</a
+    >
+  </div>
+
+  <!-- §16: the compact row is what stays on screen -->
+  <header class="sticky top-0 z-50 border-t border-ink-border bg-ink">
+    <nav class="flex h-12 items-center justify-between px-6" aria-label="Főnavigáció">
+      <ul class="hidden items-center gap-7 md:flex">
+        {
+          sections.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                aria-current={isActive(s.href) ? 'page' : undefined}
+                class:list={[
+                  'label-editorial transition-colors duration-[120ms] ease',
+                  isActive(s.href) ? 'text-lime' : 'text-on-ink-secondary hover:text-on-ink',
+                ]}
+              >
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- when scrolled past the masthead, the sticky row still says who we are -->
+      <a
+        href="/"
+        class="label-editorial text-on-ink md:hidden"
+        aria-label="Zöldkocsi főoldal"
+      >
+        Zöld<span class="text-lime">kocsi</span>
+      </a>
+
+      <a
+        href="/kereses/"
+        class:list={[
+          'label-editorial hidden transition-colors duration-[120ms] ease md:block',
+          isActive('/kereses/') ? 'text-lime' : 'text-on-ink-secondary hover:text-on-ink',
+        ]}>Keresés</a
+      >
+
+      <button
+        type="button"
+        id="nav-toggle"
+        class="label-editorial text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-on-ink md:hidden"
+        aria-expanded="false"
+        aria-controls="nav-mobile">Menü</button
+      >
+    </nav>
+
+    <!-- §51 mobile menu. ~400 bytes of inline JS; no framework ships for this -->
+    <div id="nav-mobile" hidden class="border-t border-ink-border md:hidden">
+      <ul class="flex flex-col px-6 py-2">
+        {
+          [...sections, { label: 'Keresés', href: '/kereses/' }].map((s) => (
+            <li class="border-b border-ink-border last:border-0">
+              <a
+                href={s.href}
+                class:list={[
+                  'label-editorial block py-4',
+                  isActive(s.href) ? 'text-lime' : 'text-on-ink-secondary',
+                ]}
+              >
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </header>
+</div>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const menu = document.getElementById('nav-mobile');
+  toggle?.addEventListener('click', () => {
+    const open = menu?.hidden;
+    if (menu) menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(Boolean(open)));
+  });
+</script>

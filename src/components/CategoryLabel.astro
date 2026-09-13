@@ -1,0 +1,28 @@
+---
+/* §23 / §47 / §69 — 10px, 700, 0.08em, uppercase.
+   §69: lime marks Zöldkocsi's own work or an active state, not every label.
+   §54: inside a card, the category turns lime on hover.
+   §62: lime type on white fails contrast, so type uses the ink lime. */
+interface Props {
+  category: string;
+  href?: string;
+  active?: boolean;
+  onCardHover?: boolean;
+  class?: string;
+}
+const { category, href, active = false, onCardHover = false, class: cls = '' } = Astro.props;
+
+const Tag = href ? 'a' : 'span';
+---
+<Tag
+  {...href ? { href } : {}}
+  class:list={[
+    'label-editorial transition-colors duration-[120ms] ease',
+    active ? 'text-lime-ink' : 'text-secondary',
+    onCardHover && !active && 'group-hover:text-lime-ink',
+    href && !onCardHover && 'hover:text-lime-ink',
+    cls,
+  ]}
+>
+  {category}
+</Tag>

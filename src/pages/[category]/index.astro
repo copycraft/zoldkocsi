@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { getFeed } from '../../lib/content';
+import { CATEGORIES, type ArticleCategoryKey } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+  const feed = await getFeed();
+  const keys = (Object.keys(CATEGORIES) as (keyof typeof CATEGORIES)[]).filter(
+    (k) => k !== 'teszt',
+  ) as ArticleCategoryKey[];
+
+  return keys.map((key) => ({
+    params: { category: CATEGORIES[key].slug },
+    props: { key, items: feed.filter((i) => i.category === key) },
+  }));
+}
+
+const { key, items } = Astro.props;
+const meta = CATEGORIES[key];
+---
+<Base title={meta.plural} description={`${meta.plural} a Zöldkocsin — magyar elektromosautó-magazin.`}>
+  <section class="container-editorial py-14">
+    <h1 class="text-h1 text-text">{meta.plural}</h1>
+    <p class="mt-4 text-small text-muted">{items.length} cikk</p>
+  </section>
+
+  <section class="container-editorial pb-20">
+    {
+      items.length === 0 ? (
+        <!-- §59 empty state: editorial, not a shrug with an illustration -->
+        <div class="border border-border bg-surface px-6 py-16">
+          <p class="text-secondary">Ebben a rovatban még nincs cikk.</p>
+          <a href="/" class="btn-secondary mt-6">Vissza a főoldalra</a>
+        </div>
+      ) : (
+        <CardGrid items={items} eagerFirst />
+      )
+    }
+  </section>
+</Base>

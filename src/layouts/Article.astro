@@ -1,0 +1,131 @@
+---
+/* §30 article page order: category · headline · lead · metadata · hero image ·
+   body · measurements · related. §31 reading width. §32 headline scale. */
+import { Image } from 'astro:assets';
+import Base from './Base.astro';
+import CategoryLabel from '../components/CategoryLabel.astro';
+import ArticleMeta from '../components/ArticleMeta.astro';
+import Tag from '../components/Tag.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { CATEGORIES } from '../lib/taxonomy';
+import type { FeedItem } from '../lib/content';
+
+interface Props {
+  title: string;
+  lead: string;
+  categoryLabel: string;
+  categoryHref: string;
+  ownWork?: boolean;
+  author: string;
+  publishedAt: Date;
+  updatedAt?: Date;
+  readingMinutes: number;
+  tags?: string[];
+  hero: { src: ImageMetadata; alt: string; credit?: string };
+  related?: FeedItem[];
+  jsonLd?: Record<string, unknown>;
+}
+const {
+  title,
+  lead,
+  categoryLabel,
+  categoryHref,
+  ownWork = false,
+  author,
+  publishedAt,
+  updatedAt,
+  readingMinutes,
+  tags = [],
+  hero,
+  related = [],
+  jsonLd,
+} = Astro.props;
+---
+<Base title={title} description={lead} ogType="article" ogImage={hero.src.src} jsonLd={jsonLd}>
+  <article data-pagefind-body>
+    <!-- §68: the headline carries the structure, the photo carries the impact.
+         No UI stacked on top of the image. -->
+    <header class="container-read pt-12 pb-8 md:pt-16">
+      <CategoryLabel category={categoryLabel} href={categoryHref} active={ownWork} />
+
+      <h1 class="mt-4 text-h1 text-text">{title}</h1>
+
+      <p class="mt-5 text-lg leading-relaxed text-secondary">{lead}</p>
+
+      <ArticleMeta
+        publishedAt={publishedAt}
+        updatedAt={updatedAt}
+        readingMinutes={readingMinutes}
+        author={author}
+        class="mt-7 border-t border-border pt-5"
+      />
+    </header>
+
+    <!-- §19/§20: wide documentary photo, fixed aspect box so CLS stays ~0 -->
+    <figure class="mx-auto max-w-(--container-wide) px-6">
+      <div class="overflow-hidden" style="aspect-ratio: 3 / 2;">
+        <Image
+          src={hero.src}
+          alt={hero.alt}
+          widths={[640, 1024, 1600]}
+          sizes="(min-width: 1400px) 1352px, 100vw"
+          format="avif"
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+          class="h-full w-full object-cover"
+        />
+      </div>
+      {
+        hero.credit && (
+          <figcaption class="container-read mt-3 px-0 text-small text-muted">
+            Fotó: {hero.credit}
+          </figcaption>
+        )
+      }
+    </figure>
+
+    <div class="container-read py-12">
+      <div class="prose-zk">
+        <slot />
+      </div>
+
+      <!-- §30: measurements follow the body -->
+      <slot name="data" />
+      <slot name="after" />
+
+      {
+        tags.length > 0 && (
+          <div class="mt-12 flex flex-wrap gap-2 border-t border-border pt-8">
+            {tags.map((t) => (
+              <Tag label={t} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <aside class="container-editorial pb-20">
+        <SectionHeader title="Kapcsolódó" />
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((item) => (
+            <ArticleCard
+              href={item.url}
+              title={item.title}
+              category={CATEGORIES[item.category].label}
+              ownWork={item.kind === 'test'}
+              publishedAt={item.publishedAt}
+              readingMinutes={item.readingMinutes}
+              image={item.hero.src}
+              alt={item.hero.alt}
+            />
+          ))}
+        </div>
+      </aside>
+    )
+  }
+</Base>

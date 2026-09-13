@@ -1,0 +1,120 @@
+---
+/* §37 comparison table — technical, not SaaS. No colourful columns.
+   The best measured car gets a thin lime indicator, nothing more. */
+import Base from '../../layouts/Base.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { getPublishedTests, getFeed, getByCategory } from '../../lib/content';
+import { num, deviation, huf } from '../../lib/format';
+
+const tests = await getPublishedTests();
+const feed = await getFeed();
+const cards = await getByCategory(feed, 'teszt');
+
+// §37: "the selected/recommended vehicle can receive a thin lime indicator"
+const best = tests.reduce<string | null>((bestId, t) => {
+  if (!bestId) return t.id;
+  const current = tests.find((x) => x.id === bestId)!;
+  return t.data.measurements.consumption.real < current.data.measurements.consumption.real
+    ? t.id
+    : bestId;
+}, null);
+
+const columns = ['Autó', 'Ár', 'Akku', 'Fogyasztás', 'Hatótáv', 'Gyári', 'Eltérés', 'Töltés'];
+---
+<Base
+  title="Tesztek"
+  description="Minden Zöldkocsi elektromosautó-teszt: valós fogyasztás, hatótáv és töltési idő, egy táblázatban."
+>
+  <section class="container-editorial py-14">
+    <span class="label-editorial text-lime">Zöldkocsi mérések</span>
+    <h1 class="mt-4 text-h1 text-text">Tesztek</h1>
+    <p class="mt-5 max-w-[56ch] text-lg leading-relaxed text-secondary">
+      Minden autót ugyanazon a vegyes útvonalon, ugyanazzal a módszerrel mérünk.
+      A gyári adat mellett mindig ott a miénk is.
+    </p>
+  </section>
+
+  {
+    tests.length > 0 && (
+      <section class="container-editorial pb-14">
+        <SectionHeader title="Összehasonlítás" own />
+        <div class="mt-8 overflow-x-auto border border-border">
+          <table class="w-full border-collapse text-small tabular-nums">
+            <thead>
+              <tr class="bg-surface">
+                {columns.map((h) => (
+                  <th class="label-editorial border-b border-border px-4 py-3 text-left text-secondary whitespace-nowrap">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tests.map((t) => {
+                const m = t.data.measurements;
+                const dev = deviation(m.range.real, m.range.claimed);
+                const isBest = t.id === best;
+                return (
+                  <tr class="group transition-colors duration-[120ms] ease hover:bg-surface">
+                    <td class="relative border-b border-border py-3 pr-4 pl-4 whitespace-nowrap">
+                      {isBest && (
+                        <span
+                          class="absolute inset-y-0 left-0 w-0.5 bg-lime"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <a
+                        href={`/tesztek/${t.id}/`}
+                        class="text-text/85 transition-colors duration-[120ms] ease group-hover:text-text"
+                      >
+                        {t.data.vehicle.make} {t.data.vehicle.model}
+                        {t.data.vehicle.variant && (
+                          <span class="text-muted"> {t.data.vehicle.variant}</span>
+                        )}
+                        {isBest && <span class="sr-only"> — a legjobb mért fogyasztás</span>}
+                      </a>
+                    </td>
+                    <td class="border-b border-border px-4 py-3 text-blue whitespace-nowrap">
+                      {t.data.vehicle.priceHuf ? huf(t.data.vehicle.priceHuf) : '—'}
+                    </td>
+                    <td class="border-b border-border px-4 py-3 text-blue whitespace-nowrap">
+                      {num(t.data.vehicle.batteryKwh, 1)} kWh
+                    </td>
+                    <td class="border-b border-border px-4 py-3 text-lime whitespace-nowrap">
+                      {num(m.consumption.real, 1)} kWh
+                    </td>
+                    <td class="border-b border-border px-4 py-3 text-text whitespace-nowrap">
+                      {num(m.range.real)} km
+                    </td>
+                    <td class="border-b border-border px-4 py-3 text-blue whitespace-nowrap">
+                      {m.range.claimed ? `${num(m.range.claimed)} km` : '—'}
+                    </td>
+                    <td class="border-b border-border px-4 py-3 whitespace-nowrap">
+                      {dev ? (
+                        <span class={dev.pct < 0 ? 'text-error' : 'text-success'}>{dev.label}</span>
+                      ) : (
+                        <span class="text-muted">—</span>
+                      )}
+                    </td>
+                    <td class="border-b border-border px-4 py-3 text-text whitespace-nowrap">
+                      {num(m.charging.tenToEighty)} perc
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-small text-muted">
+          A lime jelölés a mezőny legjobb mért fogyasztását jelöli.
+        </p>
+      </section>
+    )
+  }
+
+  <section class="container-editorial pb-20">
+    <SectionHeader title="Minden teszt" own />
+    <CardGrid items={cards} eagerFirst />
+  </section>
+</Base>

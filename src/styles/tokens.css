@@ -1,0 +1,104 @@
+/* ---------------------------------------------------------------
+   Design tokens.
+
+   LIGHT EDITORIAL with DARK CHROME. The page is white; the header,
+   the featured panels and the footer stay the §4.1 deep navy, so the
+   Zoldkocsi identity still anchors the layout.
+
+   Where the theme doc's dark values still apply they are kept verbatim:
+   #0B1115 is now the ink (type + chrome) instead of the page ground,
+   and the lime is unchanged as a fill — but lime type on white fails
+   contrast (§62), so type uses --color-lime-ink.
+   --------------------------------------------------------------- */
+@theme {
+  /* surfaces */
+  --color-bg: #ffffff;
+  --color-surface: #f3f6f8;
+  --color-surface-2: #e8eef2;
+
+  /* dark chrome — §4.1 navy, now used for nav / feature panels / footer */
+  --color-ink: #0b1115;
+  --color-ink-2: #121a20;
+  --color-on-ink: #f0f2f1;
+  --color-on-ink-secondary: #9ba7ac;
+  --color-on-ink-muted: #657278;
+  --color-ink-border: #28343a;
+
+  /* type on light */
+  --color-text: #0b1115;
+  --color-secondary: #46565f;
+  --color-muted: #76858f;
+  --color-prose: #1b252b;
+
+  /* brand */
+  --color-lime: #b8d94e; /* fills, rules, indicators — unchanged (§4.7) */
+  --color-lime-ink: #5c7a14; /* lime AS TYPE on white: 5.2:1, passes AA */
+  --color-lime-dark: #8faf32;
+  --color-on-lime: #11160c; /* §25 button ink */
+
+  /* §4.9 muted blue — darkened for contrast on white */
+  --color-blue: #3c5d70;
+
+  /* borders — "light" keeps meaning "the emphasised one" */
+  --color-border: #dfe5ea;
+  --color-border-light: #c4d0d8;
+
+  /* §40 status colors, darkened to stay legible on white */
+  --color-success: #4f7d3c;
+  --color-warning: #9a742c;
+  --color-error: #b0433f;
+  --color-info: #3c6e88;
+
+  --color-tag-text: #46565f;
+
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', system-ui, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+
+  /* §13 sharp and editorial */
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --radius-btn: 4px;
+
+  /* §64 motion */
+  --transition-fast: 120ms ease;
+  --transition-normal: 180ms ease;
+
+  /* §8 type scale — display and H1 scale between the spec's bounds */
+  --text-display: clamp(2.5rem, 6.2vw, 4rem); /* 40 -> 64px */
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-h1: clamp(2rem, 4.6vw, 3.25rem); /* 32 -> 52px, §32 */
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.03em;
+
+  --text-h2: clamp(1.75rem, 2.6vw, 2.25rem); /* 28 -> 36px */
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+
+  --text-h3: 1.375rem; /* 22px */
+  --text-h3--line-height: 1.25;
+
+  --text-small: 0.8125rem; /* 13px */
+  --text-small--line-height: 1.4;
+
+  --text-meta: 0.75rem; /* 12px */
+  --text-meta--line-height: 1.4;
+  --text-meta--letter-spacing: 0.08em;
+
+  /* Chrome heights, derived from the masthead's own type scale so a band can
+     subtract them exactly. The wordmark is clamp(2.75rem, 8.5vw, 6rem) at
+     line-height .85, inside pt-6 / pb-4 (40px); the nav row is h-12 + 1px. */
+  --masthead-h: calc(clamp(2.75rem, 8.5vw, 6rem) * 0.85 + 40px);
+  --navrow-h: 49px;
+  --chrome-h: calc(var(--masthead-h) + var(--navrow-h));
+
+  /* §11 containers */
+  --container-editorial: 1200px;
+  --container-read: 760px;
+  --container-wide: 1400px;
+
+  /* §14 shadows — floating elements only, never on cards */
+  --shadow-float: 0 12px 40px rgb(11 17 21 / 0.12);
+}

@@ -1,0 +1,99 @@
+---
+/* §21 article cards, §22 hover, §52 mobile, §54 hover philosophy.
+   On the light ground a card is white-on-white, so the thin border and the
+   photo carry the structure — still no shadow, still sharp corners. */
+import { Image } from 'astro:assets';
+import CategoryLabel from './CategoryLabel.astro';
+import { formatDateShort, isoDate } from '../lib/format';
+
+interface Props {
+  href: string;
+  title: string;
+  lead?: string;
+  category: string;
+  ownWork?: boolean;
+  publishedAt: Date;
+  readingMinutes: number;
+  image: ImageMetadata;
+  alt: string;
+  variant?: 'featured' | 'default';
+  /** Four-up row inside a band: smaller headline, tighter padding. */
+  compact?: boolean;
+  eager?: boolean;
+}
+const {
+  href,
+  title,
+  lead,
+  category,
+  ownWork = false,
+  publishedAt,
+  readingMinutes,
+  image,
+  alt,
+  variant = 'default',
+  compact = false,
+  eager = false,
+} = Astro.props;
+
+const featured = variant === 'featured';
+---
+<article
+  class="group overflow-hidden rounded-(--radius-md) border border-border bg-bg transition-colors duration-[120ms] ease hover:border-border-light"
+>
+  <a href={href} class="block">
+    <!-- Compact cards sit in the four-up row under a feature, so they run
+         shorter: every pixel here is one the feature does not get. -->
+    <div
+      class:list={[
+        'relative overflow-hidden bg-surface',
+        // On a wide screen a four-up card is wide, and a pure aspect ratio
+        // would make it tall enough to starve the feature above it. Capping
+        // the height decouples card height from column width.
+        compact && 'lg:max-h-[170px]',
+      ]}
+      style={`aspect-ratio: ${compact ? '16 / 9' : '16 / 10'};`}
+    >
+      <Image
+        src={image}
+        alt={alt}
+        widths={featured ? [640, 1024, 1600] : [400, 640, 1024]}
+        sizes={featured
+          ? '(min-width: 1024px) 780px, 100vw'
+          : '(min-width: 1200px) 290px, (min-width: 640px) 50vw, 100vw'}
+        format="avif"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding={eager ? 'sync' : 'async'}
+        class="h-full w-full object-cover transition duration-[180ms] ease group-hover:scale-[1.02] group-hover:brightness-105"
+      />
+    </div>
+
+    <div class:list={['flex flex-col gap-2', featured ? 'p-6' : compact ? 'p-4' : 'p-5']}>
+      <CategoryLabel category={category} active={ownWork} onCardHover />
+
+      <!-- §54: the hover delta is a lift in the title, not a colour swap -->
+      <h3
+        class:list={[
+          'font-display font-semibold text-text/85 transition-colors duration-[120ms] ease group-hover:text-text',
+          featured ? 'text-h2' : compact ? 'line-clamp-3 text-[1.0625rem] leading-snug' : 'text-h3',
+        ]}
+      >
+        {title}
+      </h3>
+
+      {
+        featured && lead && (
+          <p class="mt-1 max-w-prose text-[0.95rem] leading-relaxed text-secondary">{lead}</p>
+        )
+      }
+
+      <!-- §21: "2026. 09. 12. · 8 perc" -->
+      <p class="mt-1 text-small text-muted">
+        <time datetime={isoDate(publishedAt)}>{formatDateShort(publishedAt)}</time>
+        <span class="mx-1.5 text-border-light">·</span>
+        {readingMinutes} perc
+      </p>
+    </div>
+  </a>
+</article>

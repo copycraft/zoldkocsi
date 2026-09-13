@@ -1,0 +1,55 @@
+---
+/* §38 search. Pagefind: static index built from dist/, no backend, no API key.
+   The UI script loads on interaction, so the page itself still ships ~0 JS. */
+import Base from '../../layouts/Base.astro';
+---
+<Base
+  title="Keresés"
+  description="Keresés a Zöldkocsi tesztek és cikkek között."
+  noindex
+>
+  <section class="container-read py-14">
+    <h1 class="text-h1 text-text">Keresés</h1>
+    <p class="mt-4 text-secondary">Autó, márka, téma — magyar ékezetekkel is.</p>
+    <div id="search" class="mt-8"></div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <!-- is:inline: the bundle is generated into dist/ AFTER the Astro build, so
+       it must not go through Rollup resolution. -->
+  <script is:inline>
+    import("/pagefind/pagefind-ui.js").then(() => {
+      new window.PagefindUI({
+        element: "#search",
+        showSubResults: true,
+        translations: {
+          placeholder: "Keresés a Zöldkocsin...",
+          zero_results: "Nincs találat erre: [SEARCH_TERM]",
+          many_results: "[COUNT] találat erre: [SEARCH_TERM]",
+          one_result: "1 találat erre: [SEARCH_TERM]",
+          searching: "Keresés…",
+          clear_search: "Törlés",
+          load_more: "További találatok",
+        },
+      });
+    });
+  </script>
+
+  <style is:global>
+    /* Pagefind UI mapped onto the Zöldkocsi tokens (§38) */
+    #search {
+      --pagefind-ui-primary: var(--color-text);
+      --pagefind-ui-text: var(--color-secondary);
+      --pagefind-ui-background: var(--color-surface);
+      --pagefind-ui-border: var(--color-border);
+      --pagefind-ui-tag: var(--color-surface-2);
+      --pagefind-ui-border-width: 1px;
+      --pagefind-ui-border-radius: var(--radius-sm);
+      --pagefind-ui-font: var(--font-body);
+    }
+    #search mark {
+      background: transparent;
+      color: var(--color-lime);
+    }
+  </style>
+</Base>

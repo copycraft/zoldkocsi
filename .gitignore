@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.local
+.DS_Store
+
+# CMS
+cms/node_modules/
+cms/.next/
+cms/src/payload-types.ts
+infra/.env
+infra/backups/
+
+# Uploads are content, not code — they live in backups, not in git.
+src/assets/uploads/*
+!src/assets/uploads/.gitkeep

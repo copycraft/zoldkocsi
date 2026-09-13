@@ -1,0 +1,36 @@
+{
+  "name": "zoldkocsi-cms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3001",
+    "build": "next build",
+    "start": "next start --port 3001",
+    "export": "tsx src/scripts/export-content.ts",
+    "generate:types": "payload generate:types",
+    "migrate": "payload migrate",
+    "import": "tsx src/scripts/import-content.ts"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "^3.40.0",
+    "@payloadcms/next": "^3.40.0",
+    "@payloadcms/richtext-lexical": "^3.40.0",
+    "@payloadcms/ui": "^3.40.0",
+    "@types/js-yaml": "^4.0.9",
+    "graphql": "^16.9.0",
+    "js-yaml": "^5.4.2",
+    "next": "~15.4.11",
+    "payload": "^3.40.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0"
+  }
+}

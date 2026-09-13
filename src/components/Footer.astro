@@ -1,0 +1,61 @@
+---
+/* §48 / §49 — simple and small, on the §4.1 navy.
+   "Do not make the footer enormous." */
+const year = new Date().getFullYear();
+
+const sections = [
+  { label: 'Tesztek', href: '/tesztek/' },
+  { label: 'Hírek', href: '/hirek/' },
+  { label: 'Vélemény', href: '/velemeny/' },
+  { label: 'Töltés', href: '/toltes/' },
+  { label: 'Útmutató', href: '/utmutato/' },
+];
+
+const about = [
+  { label: 'Mérési módszer', href: '/meresi-modszer/' },
+  { label: 'Rólunk', href: '/rolunk/' },
+  { label: 'RSS', href: '/rss.xml' },
+];
+---
+<footer class="on-ink bg-ink">
+  <div class="container-editorial grid gap-10 py-12 sm:grid-cols-[1.4fr_1fr_1fr]">
+    <div class="flex flex-col gap-3">
+      <span class="font-display text-base font-bold tracking-[0.14em] text-on-ink uppercase">
+        Zöld<span class="text-lime">kocsi</span>
+      </span>
+      <p class="max-w-[26ch] text-small leading-relaxed text-on-ink-muted">
+        Elektromos autók.<br />Valós adatok.<br />Magyar utak.
+      </p>
+    </div>
+
+    <nav class="flex flex-col gap-2.5" aria-label="Rovatok">
+      {
+        sections.map((l) => (
+          <a
+            href={l.href}
+            class="text-small text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-lime"
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <nav class="flex flex-col gap-2.5" aria-label="A lapról">
+      {
+        about.map((l) => (
+          <a
+            href={l.href}
+            class="text-small text-on-ink-secondary transition-colors duration-[120ms] ease hover:text-lime"
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="border-t border-ink-border">
+    <div class="container-editorial py-5 text-small text-on-ink-muted">© {year} Zöldkocsi</div>
+  </div>
+</footer>

@@ -1,0 +1,17 @@
+---
+/* §60 error state — quiet, editorial, one lime exit. */
+import Base from '../layouts/Base.astro';
+---
+<Base title="Nincs ilyen oldal" description="A keresett oldal nem található." noindex>
+  <section class="container-read flex min-h-[55vh] flex-col justify-center py-20">
+    <span class="figure-data text-6xl text-border-light">404</span>
+    <h1 class="mt-5 text-h2 text-text">Ez az oldal nincs meg.</h1>
+    <p class="mt-4 text-secondary">
+      Lehet, hogy elköltözött, vagy elírtuk a linket. A tesztek viszont a helyükön vannak.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/" class="btn-primary">Főoldal</a>
+      <a href="/tesztek/" class="btn-secondary">Tesztek</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,78 @@
+---
+/* §28 — label, large display figure, small unit, optional supporting note.
+   §4.9: the muted blue carries manufacturer/technical data so it reads as
+   "informational" and never competes with the lime on our own measurement. */
+interface Props {
+  label: string;
+  value: string;
+  unit?: string;
+  note?: string;
+  /** Lime = a number Zöldkocsi measured itself (§69). */
+  accent?: boolean;
+  noteTone?: 'muted' | 'technical';
+  size?: 'md' | 'lg';
+  /** Rendered on the navy panel rather than the white page. */
+  onInk?: boolean;
+}
+const {
+  label,
+  value,
+  unit,
+  note,
+  accent = false,
+  noteTone = 'muted',
+  size = 'md',
+  onInk = false,
+} = Astro.props;
+
+// On white the lime must darken to stay legible (§62); on navy it stays lime.
+const valueTone = accent
+  ? onInk
+    ? 'text-lime'
+    : 'text-lime-ink'
+  : onInk
+    ? 'text-on-ink'
+    : 'text-text';
+---
+<div class="flex flex-col gap-1">
+  <span class:list={['label-editorial', onInk ? 'text-on-ink-muted' : 'text-muted']}>
+    {label}
+  </span>
+  <span class="flex items-baseline gap-1.5">
+    <span
+      class:list={[
+        'figure-data leading-none',
+        valueTone,
+        size === 'lg' ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl',
+      ]}>{value}</span
+    >
+    {
+      unit && (
+        <span
+          class:list={[
+            'text-small font-medium',
+            onInk ? 'text-on-ink-secondary' : 'text-secondary',
+          ]}
+        >
+          {unit}
+        </span>
+      )
+    }
+  </span>
+  {
+    note && (
+      <span
+        class:list={[
+          'text-small',
+          noteTone === 'technical' && !onInk
+            ? 'text-blue'
+            : onInk
+              ? 'text-on-ink-muted'
+              : 'text-muted',
+        ]}
+      >
+        {note}
+      </span>
+    )
+  }
+</div>

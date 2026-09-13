@@ -1,0 +1,39 @@
+import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+import sitemap from '@astrojs/sitemap';
+
+export default defineConfig({
+  // Canonical URLs, sitemap and JSON-LD are built from this. Override with
+  // SITE_URL when deploying somewhere else (a *.pages.dev preview, staging),
+  // otherwise every canonical would point at production from a preview build.
+  site: process.env.SITE_URL ?? 'https://zoldkocsi.hu',
+
+  // Static output: dist/ is a folder of HTML files. Nothing runs per request.
+  output: 'static',
+
+  // Hungarian-first publication.
+  i18n: { defaultLocale: 'hu', locales: ['hu'] },
+
+  image: {
+    // Lean variant strategy: Cloudflare Pages caps a deployment at 20k files,
+    // and every width x format is one file. 3 widths is enough for 1x/2x.
+    responsiveStyles: true,
+    layout: 'constrained',
+    breakpoints: [640, 1024, 1600],
+  },
+
+  build: {
+    inlineStylesheets: 'auto',
+    format: 'directory',
+  },
+
+  prefetch: {
+    // Speculative prefetch on hover -> article opens feel instant for ~1kB.
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
+
+  integrations: [sitemap({ i18n: { defaultLocale: 'hu', locales: { hu: 'hu-HU' } } })],
+
+  vite: { plugins: [tailwindcss()] },
+});

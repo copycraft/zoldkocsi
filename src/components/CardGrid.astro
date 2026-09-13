@@ -1,0 +1,32 @@
+---
+/* Plain three-up grid for the rovat archive pages. The homepage uses Band
+   instead, which varies its layout; an archive listing wants one predictable
+   rhythm so the reader can scan it. §43, §52. */
+import ArticleCard from './ArticleCard.astro';
+import { CATEGORIES } from '../lib/taxonomy';
+import type { FeedItem } from '../lib/content';
+
+interface Props {
+  items: FeedItem[];
+  columns?: 2 | 3;
+  eagerFirst?: boolean;
+}
+const { items, columns = 3, eagerFirst = false } = Astro.props;
+---
+<div class:list={['mt-8 grid gap-6 sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3']}>
+  {
+    items.map((item, i) => (
+      <ArticleCard
+        href={item.url}
+        title={item.title}
+        category={CATEGORIES[item.category].label}
+        ownWork={item.kind === 'test'}
+        publishedAt={item.publishedAt}
+        readingMinutes={item.readingMinutes}
+        image={item.hero.src}
+        alt={item.hero.alt}
+        eager={eagerFirst && i === 0}
+      />
+    ))
+  }
+</div>

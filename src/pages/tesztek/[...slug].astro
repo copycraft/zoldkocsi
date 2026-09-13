@@ -1,0 +1,91 @@
+---
+import { render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import TestResult from '../../components/TestResult.astro';
+import { getPublishedTests, getFeed } from '../../lib/content';
+import { vehicleReviewLd } from '../../lib/seo';
+import { num, huf } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const tests = await getPublishedTests();
+  return tests.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const jsonLd = vehicleReviewLd({
+  ...data,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  image: new URL(data.hero.src.src, Astro.site).href,
+});
+
+const feed = await getFeed();
+const related = feed.filter((i) => i.id !== entry.id && i.kind === 'test').slice(0, 3);
+
+// §4.9: manufacturer/technical spec data reads in the muted blue, not lime.
+const spec: [string, string][] = [
+  ['Akkumulátor', `${num(data.vehicle.batteryKwh, 1)} kWh`],
+  ['Teljesítmény', `${num(data.vehicle.powerKw)} kW`],
+  ['Hajtás', data.vehicle.drivetrain],
+  ['Modellév', String(data.vehicle.year)],
+  ...(data.vehicle.priceHuf ? ([['Ár', huf(data.vehicle.priceHuf)]] as [string, string][]) : []),
+];
+---
+<Article
+  title={data.title}
+  lead={data.lead}
+  categoryLabel="Teszt"
+  categoryHref="/tesztek/"
+  ownWork
+  author={data.author}
+  publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
+  readingMinutes={data.readingMinutes}
+  tags={data.tags}
+  hero={data.hero}
+  related={related}
+  jsonLd={jsonLd}
+>
+  <Content />
+
+  <div slot="data" class="mt-14">
+    <TestResult measurements={data.measurements} />
+  </div>
+
+  <div slot="after" class="mt-10 flex flex-col gap-10">
+    <!-- §36 spec table: gyári adat, technikai kék -->
+    <section class="border border-border">
+      <h2 class="label-editorial border-b border-border bg-surface px-5 py-3 text-secondary">
+        Műszaki adatok
+      </h2>
+      <dl class="divide-y divide-border">
+        {
+          spec.map(([k, v]) => (
+            <div class="flex items-baseline justify-between gap-4 px-5 py-3 text-small">
+              <dt class="text-muted">{k}</dt>
+              <dd class="tabular-nums text-blue">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <!-- §58: same card language as everywhere else — border, label, content -->
+    <section class="grid gap-6 sm:grid-cols-2">
+      <div class="border border-border bg-surface p-5">
+        <h2 class="label-editorial text-lime">Mellette</h2>
+        <ul class="mt-4 flex flex-col gap-2 text-small text-secondary">
+          {data.verdict.pros.map((p) => <li class="border-l border-lime pl-3">{p}</li>)}
+        </ul>
+      </div>
+      <div class="border border-border bg-surface p-5">
+        <h2 class="label-editorial text-secondary">Ellene</h2>
+        <ul class="mt-4 flex flex-col gap-2 text-small text-secondary">
+          {data.verdict.cons.map((c) => <li class="border-l border-border-light pl-3">{c}</li>)}
+        </ul>
+      </div>
+    </section>
+  </div>
+</Article>

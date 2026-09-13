@@ -1,0 +1,20 @@
+# Reference only — with a token-based tunnel (TUNNEL_TOKEN in docker-compose)
+# the routing lives in the Cloudflare Zero Trust dashboard, not in a file.
+#
+# Public hostname:  admin.zoldkocsi.hu
+# Service:          http://cms:3001
+#
+# Then, under Access -> Applications, protect admin.zoldkocsi.hu with a policy:
+#   Action: Allow
+#   Include: Emails -> your address
+# Anything else gets a Cloudflare login screen and never reaches the box.
+#
+# zoldkocsi.hu itself is NOT routed here. It is served by Cloudflare Pages.
+
+tunnel: zoldkocsi-szeged
+credentials-file: /etc/cloudflared/creds.json
+
+ingress:
+  - hostname: admin.zoldkocsi.hu
+    service: http://cms:3001
+  - service: http_status:404

@@ -1,0 +1,367 @@
+@import 'tailwindcss';
+@import './fonts.css';
+@import './tokens.css';
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* §9: headlines are sentence case; uppercase belongs to labels only. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+    hyphens: manual;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* §63 focus state — 2px lime, 3px offset, never removed.
+     On white the lime alone is too pale to see, so it sits on an ink ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-lime-ink);
+    outline-offset: 3px;
+  }
+
+  .on-ink :focus-visible {
+    outline-color: var(--color-lime);
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-on-lime);
+  }
+
+  /* §53: subtle motion, and none at all against the user's preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* §11 containers */
+@utility container-editorial {
+  max-width: var(--container-editorial);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@utility container-read {
+  max-width: var(--container-read);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* §23 / §47 editorial label: 10px, 700, 0.08em, uppercase */
+@utility label-editorial {
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* §23 category chip as it sits on a photo or a dark panel */
+@utility chip-category {
+  display: inline-block;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+}
+
+/* §28 measurements are a brand feature: display face, tabular figures */
+@utility figure-data {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* §24 tags — understated, never colourful pills */
+@utility tag-zk {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-sm);
+  color: var(--color-tag-text);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  padding: 0.3rem 0.6rem;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.tag-zk:hover {
+  border-color: var(--color-muted);
+  color: var(--color-text);
+}
+
+/* §25 primary button — filled lime, dark ink, 4px radius */
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-lime);
+  border: 1px solid var(--color-lime);
+  border-radius: var(--radius-btn);
+  color: var(--color-on-lime);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.25rem;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+.btn-primary:hover {
+  background: var(--color-lime-dark);
+  border-color: var(--color-lime-dark);
+}
+
+/* §26 secondary button */
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-btn);
+  color: var(--color-secondary);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.25rem;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+.btn-secondary:hover {
+  border-color: var(--color-muted);
+  color: var(--color-text);
+}
+
+/* §39 form inputs */
+@utility input-zk {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  color: var(--color-text);
+  padding: 0.75rem 1rem;
+  transition: border-color var(--transition-fast);
+}
+.input-zk::placeholder {
+  color: var(--color-muted);
+}
+.input-zk:focus {
+  border-color: var(--color-lime-ink);
+  outline: none;
+}
+
+/* §18 hero texture: a 40px technical grid, deliberately almost invisible.
+   Ink lines on white rather than white lines on ink. */
+@utility hero-grid {
+  background-image:
+    linear-gradient(rgb(11 17 21 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(11 17 21 / 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* One rovat = one screen.
+   The first band shares the viewport with the masthead AND the nav row, so it
+   subtracts both; every later band is scrolled to under the sticky nav only.
+   Below lg both fall back to natural height — five articles cannot fit a phone.
+
+   `min-height`, never a fixed `height`: a fixed height fights the content and
+   the loser is either a clipped headline or a band overlapping the next one.
+   The band is guaranteed at least one screen and may grow; what keeps it CLOSE
+   to one screen is the cap on the feature (lg:max-h-[35dvh] in CategoryBand),
+   not a hard limit on the band itself. */
+@utility band-first {
+  @media (width >= 64rem) {
+    min-height: calc(100dvh - var(--chrome-h));
+    scroll-margin-top: var(--navrow-h);
+  }
+}
+
+@utility band-rest {
+  @media (width >= 64rem) {
+    min-height: calc(100dvh - var(--navrow-h));
+    scroll-margin-top: var(--navrow-h);
+  }
+}
+
+/* Section rule: thin border with a short lime segment at the left (§42, §47) */
+@utility rule-section {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+}
+.rule-section::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 3px;
+  width: 200px;
+  max-width: 40%;
+  background: var(--color-lime);
+}
+
+/* §31 / §34 / §35 / §36 — the article body. Scoped prose, no plugin. */
+@utility prose-zk {
+  color: var(--color-prose);
+  font-size: 1.0625rem; /* 17px, §31 says 16-18 */
+  line-height: 1.7;
+
+  & > * + * {
+    margin-top: 1.625rem; /* §31: 24-32px paragraph spacing */
+  }
+
+  & h2 {
+    margin-top: 3rem;
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  & h3 {
+    margin-top: 2.5rem;
+    font-size: var(--text-h3);
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  & strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* §34 links are the brand accent; on white that is the ink lime (§62) */
+  & a {
+    color: var(--color-lime-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--transition-fast);
+  }
+  & a:hover {
+    color: var(--color-text);
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.25rem;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li::marker {
+    color: var(--color-muted);
+  }
+  & li + li {
+    margin-top: 0.5rem;
+  }
+
+  /* §35 quotes: thin lime rule, display face, no giant quotation marks */
+  & blockquote {
+    margin-block: 2.5rem;
+    border-left: 3px solid var(--color-lime);
+    padding-left: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  & img,
+  & figure {
+    margin-block: 2.5rem;
+  }
+  & figcaption {
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  /* §42 dividers are part of the aesthetic */
+  & hr {
+    margin-block: 3rem;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* §36 tables */
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  & thead th {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-secondary);
+  }
+  & tbody td {
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.75rem 1rem;
+  }
+  & tbody tr:hover td {
+    background: var(--color-surface);
+  }
+
+  & code {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+}

@@ -1,0 +1,57 @@
+---
+/* Photo with the type block underneath, rather than beside it (§68).
+   The mosaic's tall left column uses this so the image can run big.
+   No text over the photo — the design doc is explicit about that. */
+import { Image } from 'astro:assets';
+import { formatDateShort, isoDate } from '../lib/format';
+
+interface Props {
+  href: string;
+  title: string;
+  lead?: string;
+  category: string;
+  publishedAt: Date;
+  readingMinutes: number;
+  image: ImageMetadata;
+  alt: string;
+  eager?: boolean;
+}
+const {
+  href,
+  title,
+  lead,
+  category,
+  publishedAt,
+  readingMinutes,
+  image,
+  alt,
+  eager = false,
+} = Astro.props;
+---
+<article class="group on-ink h-full">
+  <a href={href} class="flex h-full flex-col overflow-hidden rounded-(--radius-lg) border border-border">
+    <div class="relative min-h-[180px] flex-1 overflow-hidden bg-surface">
+      <Image
+        src={image}
+        alt={alt}
+        widths={[640, 1024, 1600]}
+        sizes="(min-width: 1200px) 660px, 100vw"
+        format="avif"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding={eager ? 'sync' : 'async'}
+        class="h-full w-full object-cover transition duration-[180ms] ease group-hover:scale-[1.02] group-hover:brightness-105"
+      />
+    </div>
+
+    <div class="flex shrink-0 flex-col gap-2.5 bg-ink p-6">
+      <span class="label-editorial w-fit text-lime">{category}</span>
+      <h3 class="line-clamp-3 font-display text-h2 font-semibold text-on-ink">{title}</h3>
+      {lead && <p class="line-clamp-2 text-[0.95rem] leading-relaxed text-on-ink-secondary">{lead}</p>}
+      <p class="text-small text-on-ink-muted">
+        <time datetime={isoDate(publishedAt)}>{formatDateShort(publishedAt)}</time>
+        <span class="mx-1.5">·</span>{readingMinutes} perc
+      </p>
+    </div>
+  </a>
+</article>

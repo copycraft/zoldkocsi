@@ -1,0 +1,51 @@
+---
+/* Homepage: an editor-picked "Kiemelt" section on top, then one section per
+   rovat. No hero, no marketing block — content from the first pixel.
+
+   The layout alternates (mosaic / split / duo) so the page does not read as
+   five identical blocks (§43: "do not make every card the same size"). The
+   order is fixed rather than random: a front page that reshuffles itself on
+   every build is impossible to art-direct or to recognise as a reader. */
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import { getFeed, getFeatured } from '../lib/content';
+
+const feed = await getFeed();
+const featured = getFeatured(feed, 7);
+const byCategory = (key: string) => feed.filter((i) => i.category === key);
+
+const bands = [
+  { title: 'Tesztek', href: '/tesztek/', linkLabel: 'Még több teszt', key: 'teszt', variant: 'split', own: true },
+  { title: 'Hírek', href: '/hirek/', linkLabel: 'Még több hír', key: 'hírek', variant: 'mosaic' },
+  { title: 'Vélemény', href: '/velemeny/', linkLabel: 'Még több vélemény', key: 'vélemény', variant: 'duo' },
+  { title: 'Töltés', href: '/toltes/', linkLabel: 'Még több a töltésről', key: 'töltés', variant: 'split' },
+  { title: 'Útmutatók', href: '/utmutato/', linkLabel: 'Még több útmutató', key: 'útmutató', variant: 'mosaic' },
+] as const;
+---
+<Base
+  title="Zöldkocsi"
+  description="Független magyar elektromosautó-magazin. Valós fogyasztás, töltési idő, hatótáv — megmérjük."
+>
+  <Band
+    title="Kiemelt"
+    note="Amit most olvasnod kell"
+    items={featured}
+    variant="mosaic"
+    first
+    tint
+    eager
+  />
+
+  {
+    bands.map((b) => (
+      <Band
+        title={b.title}
+        href={b.href}
+        linkLabel={b.linkLabel}
+        items={byCategory(b.key)}
+        variant={b.variant}
+        own={'own' in b && b.own}
+      />
+    ))
+  }
+</Base>

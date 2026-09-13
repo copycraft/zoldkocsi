@@ -1,0 +1,192 @@
+---
+/* One homepage section. Same editorial language everywhere (§67), but the
+   LAYOUT changes from section to section so the page does not read as five
+   identical blocks:
+
+   mosaic — tall photo left, two cards centre, a rail of small rows right
+   split  — one wide photo+panel feature, four cards beneath
+   duo    — two equal features side by side, three cards beneath
+
+   §43 (do not make every card the same size), §44 (a dominant feature),
+   §42 (dividers), §47 (labels). Height is min-height only: a band is at
+   least one screen and may grow, so it can never overlap the next one. */
+import FeatureSplit from './FeatureSplit.astro';
+import FeatureStacked from './FeatureStacked.astro';
+import ArticleCard from './ArticleCard.astro';
+import ArticleRow from './ArticleRow.astro';
+import { CATEGORIES } from '../lib/taxonomy';
+import type { FeedItem } from '../lib/content';
+
+interface Props {
+  title: string;
+  href?: string;
+  linkLabel?: string;
+  note?: string;
+  items: FeedItem[];
+  variant?: 'mosaic' | 'split' | 'duo';
+  own?: boolean;
+  first?: boolean;
+  tint?: boolean;
+  eager?: boolean;
+}
+const {
+  title,
+  href,
+  linkLabel,
+  note,
+  items,
+  variant = 'split',
+  own = false,
+  first = false,
+  tint = false,
+  eager = false,
+} = Astro.props;
+
+const lead = items[0];
+const rest = items.slice(1);
+
+const cat = (i: FeedItem) => CATEGORIES[i.category].label;
+const isOwn = (i: FeedItem) => own || i.kind === 'test';
+---
+{
+  lead && (
+    <section
+      class:list={[
+        'flex flex-col gap-5 border-b border-border py-12 lg:justify-center lg:py-8',
+        first ? 'band-first' : 'band-rest',
+        tint && 'bg-surface',
+      ]}
+    >
+      <div class="container-editorial flex w-full flex-col gap-5">
+        <header class="rule-section flex flex-wrap items-end justify-between gap-4 pb-4">
+          <h2 class="text-h1 text-text">{title}</h2>
+          {href ? (
+            <a
+              href={href}
+              class="label-editorial pb-1.5 text-secondary transition-colors duration-[120ms] ease hover:text-text"
+            >
+              {linkLabel} <span aria-hidden="true">›</span>
+            </a>
+          ) : (
+            note && <span class="label-editorial pb-1.5 text-muted">{note}</span>
+          )}
+        </header>
+
+        {variant === 'mosaic' && (
+          <div class="grid gap-5 lg:grid-cols-[1.45fr_1fr_1fr]">
+            <FeatureStacked
+              href={lead.url}
+              title={lead.title}
+              lead={lead.lead}
+              category={cat(lead)}
+              publishedAt={lead.publishedAt}
+              readingMinutes={lead.readingMinutes}
+              image={lead.hero.src}
+              alt={lead.hero.alt}
+              eager={eager}
+            />
+
+            <div class="flex flex-col gap-5">
+              {rest.slice(0, 2).map((i) => (
+                <ArticleCard
+                  href={i.url}
+                  title={i.title}
+                  category={cat(i)}
+                  ownWork={isOwn(i)}
+                  publishedAt={i.publishedAt}
+                  readingMinutes={i.readingMinutes}
+                  image={i.hero.src}
+                  alt={i.hero.alt}
+                  compact
+                />
+              ))}
+            </div>
+
+            <div class="flex flex-col">
+              {rest.slice(2, 6).map((i) => (
+                <ArticleRow
+                  href={i.url}
+                  title={i.title}
+                  category={cat(i)}
+                  ownWork={isOwn(i)}
+                  publishedAt={i.publishedAt}
+                  readingMinutes={i.readingMinutes}
+                  image={i.hero.src}
+                  alt={i.hero.alt}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {variant === 'split' && (
+          <>
+            <FeatureSplit
+              href={lead.url}
+              title={lead.title}
+              lead={lead.lead}
+              category={cat(lead)}
+              publishedAt={lead.publishedAt}
+              readingMinutes={lead.readingMinutes}
+              image={lead.hero.src}
+              alt={lead.hero.alt}
+              eager={eager}
+            />
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {rest.slice(0, 4).map((i) => (
+                <ArticleCard
+                  href={i.url}
+                  title={i.title}
+                  category={cat(i)}
+                  ownWork={isOwn(i)}
+                  publishedAt={i.publishedAt}
+                  readingMinutes={i.readingMinutes}
+                  image={i.hero.src}
+                  alt={i.hero.alt}
+                  compact
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {variant === 'duo' && (
+          <>
+            <div class="grid gap-5 lg:grid-cols-2">
+              {[lead, rest[0]].filter(Boolean).map((i, n) => (
+                <FeatureStacked
+                  href={i.url}
+                  title={i.title}
+                  lead={i.lead}
+                  category={cat(i)}
+                  publishedAt={i.publishedAt}
+                  readingMinutes={i.readingMinutes}
+                  image={i.hero.src}
+                  alt={i.hero.alt}
+                  eager={eager && n === 0}
+                />
+              ))}
+            </div>
+            {/* Rows, not cards: two stacked features already carry the height,
+                and a third row of full cards would push the band well past a
+                screen. */}
+            <div class="grid gap-x-8 sm:grid-cols-3">
+              {rest.slice(1, 4).map((i) => (
+                <ArticleRow
+                  href={i.url}
+                  title={i.title}
+                  category={cat(i)}
+                  ownWork={isOwn(i)}
+                  publishedAt={i.publishedAt}
+                  readingMinutes={i.readingMinutes}
+                  image={i.hero.src}
+                  alt={i.hero.alt}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
