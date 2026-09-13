@@ -16,3 +16,6 @@ infra/backups/
 # Uploads are content, not code — they live in backups, not in git.
 src/assets/uploads/*
 !src/assets/uploads/.gitkeep
+
+# TypeScript inkrementális build cache — gépenként változik
+*.tsbuildinfo
