@@ -1,25 +1,35 @@
-# The newsroom app. Never serves readers — only you, over the tunnel.
+# A szerkesztőség appja. Olvasót soha nem szolgál ki — csak téged, a tunnelen át.
+#
+# Egyetlen npm telepítés fut, szekvenciálisan. Korábban a deps és a build stage
+# párhuzamosan futtatott két teljes install-t, ami megduplázta a csúcsmemóriát
+# és egy kis VM-en OOM-killt okozott (exit 137).
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-FROM base AS deps
-COPY cms/package.json ./
-RUN npm install --omit=dev --no-audit --no-fund
-
 FROM base AS build
-COPY cms/package.json ./
-RUN npm install --no-audit --no-fund
+# A lockfile-lal együtt: az npm ci reprodukálható és kevesebb memóriát eszik,
+# mint a függőségeket újra feloldó npm install.
+COPY cms/package.json cms/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
 COPY cms/ ./
+# A Next build a legéhesebb lépés; 2 GB heap egy 4 GB-os gépen is elfér.
+ENV NODE_OPTIONS=--max-old-space-size=2048
 RUN npm run build
+
+# Ugyanaz a node_modules, csak a fejlesztői függőségek nélkül — nincs második install.
+RUN npm prune --omit=dev
 
 FROM base AS runtime
 ENV NODE_ENV=production
-COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/next.config.mjs ./
-COPY cms/package.json ./
-COPY cms/src ./src
+COPY --from=build /app/package.json ./
+COPY --from=build /app/src ./src
+COPY --from=build /app/public ./public
 EXPOSE 3001
 CMD ["npm", "run", "start"]

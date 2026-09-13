@@ -31,6 +31,23 @@ else
   echo "▸ Docker megvan: $(docker --version)"
 fi
 
+# -------------------------------------------------------------- memória
+# A Next build a legéhesebb lépés. Egy kis Proxmox VM-en OOM-killt kap
+# (exit 137), ezért swapet teszünk alá, ha nincs elég RAM.
+MEM_MB=$(free -m | awk '/^Mem:/{print $2}')
+SWAP_MB=$(free -m | awk '/^Swap:/{print $2}')
+echo "▸ memória: ${MEM_MB} MB RAM, ${SWAP_MB} MB swap"
+
+if [ "$MEM_MB" -lt 3500 ] && [ "$SWAP_MB" -lt 2000 ] && [ ! -f /swapfile ]; then
+  echo "▸ kevés a memória a buildhez — 4 GB swapfile létrehozása"
+  fallocate -l 4G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=4096 status=none
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  swapon /swapfile
+  grep -q "^/swapfile" /etc/fstab || echo "/swapfile none swap sw 0 0" >> /etc/fstab
+  echo "▸ swap bekapcsolva (újraindítás után is megmarad)"
+fi
+
 # ------------------------------------------------------------------ .env
 if [ ! -f infra/.env ]; then
   echo "▸ infra/.env létrehozása véletlen jelszavakkal"
