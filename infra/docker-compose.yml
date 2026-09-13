@@ -47,9 +47,13 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
+    # Profile: without a token this service must not even be parsed as required,
+    # and it must not start — a tokenless cloudflared restart-loops forever.
+    # Start it with:  docker compose --profile tunnel up -d
+    profiles: [tunnel]
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in infra/.env}
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
     depends_on:
       - cms
 

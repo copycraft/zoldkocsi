@@ -49,19 +49,19 @@ else
   echo "▸ infra/.env már létezik, nem nyúlok hozzá"
 fi
 
-# A cloudflared csak akkor induljon, ha van tokenje.
+# A cloudflared külön Compose-profilban van, így token nélkül el sem indul.
 PROFILE_ARGS=()
 if grep -q '^TUNNEL_TOKEN=.\+' infra/.env; then
   echo "▸ tunnel token megvan, a cloudflared is indul"
+  PROFILE_ARGS=(--profile tunnel)
 else
   echo "▸ nincs tunnel token — csak a Postgres és a CMS indul"
-  PROFILE_ARGS=(--scale cloudflared=0)
 fi
 
 # --------------------------------------------------------------- indítás
 echo "▸ konténerek indítása"
 cd infra
-docker compose up -d --build "${PROFILE_ARGS[@]}"
+docker compose "${PROFILE_ARGS[@]}" up -d --build
 
 echo "▸ várakozás a CMS-re"
 for i in $(seq 1 60); do
@@ -83,4 +83,4 @@ echo "     és hozd létre az első szerkesztőt."
 echo "  2. A markdown tartalom betöltése az adatbázisba:"
 echo "       docker compose -f infra/docker-compose.yml exec cms npm run import"
 echo "  3. Tunnel: írd be a TUNNEL_TOKEN-t az infra/.env-be, majd"
-echo "       docker compose -f infra/docker-compose.yml up -d cloudflared"
+echo "       docker compose -f infra/docker-compose.yml --profile tunnel up -d cloudflared"
