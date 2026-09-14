@@ -9,6 +9,7 @@
 import Base from '../layouts/Base.astro';
 import Band from '../components/Band.astro';
 import { getFeed, getFeatured } from '../lib/content';
+import { siteLd, SITE } from '../lib/seo';
 
 const feed = await getFeed();
 const featured = getFeatured(feed, 7);
@@ -23,9 +24,16 @@ const bands = [
 ] as const;
 ---
 <Base
-  title="Zöldkocsi"
-  description="Független magyar elektromosautó-magazin. Valós fogyasztás, töltési idő, hatótáv — megmérjük."
+  title={`${SITE.name} — ${SITE.tagline}`}
+  description={SITE.description}
+  jsonLd={siteLd()}
 >
+  <!-- A főoldalon nincs főcím — a tartalom kezdődik az első képponttól (§43).
+       A Google és a képernyőolvasó viszont H1-et keres azon, hogy mi ez az
+       oldal; enélkül a főoldalnak nincs megnevezett témája. Ezért egy látható
+       cím helyett egy csak felolvasásra szánt H1 áll itt. -->
+  <h1 class="sr-only">Zöldkocsi — {SITE.tagline}</h1>
+
   <Band
     title="Kiemelt"
     note="Amit most olvasnod kell"

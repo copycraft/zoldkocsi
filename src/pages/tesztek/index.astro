@@ -6,6 +6,8 @@ import CardGrid from '../../components/CardGrid.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { getPublishedTests, getFeed, getByCategory } from '../../lib/content';
 import { num, deviation, huf } from '../../lib/format';
+import { CATEGORIES } from '../../lib/taxonomy';
+import { collectionLd, breadcrumbLd } from '../../lib/seo';
 
 const tests = await getPublishedTests();
 const feed = await getFeed();
@@ -21,11 +23,22 @@ const best = tests.reduce<string | null>((bestId, t) => {
 }, null);
 
 const columns = ['Autó', 'Ár', 'Akku', 'Fogyasztás', 'Hatótáv', 'Gyári', 'Eltérés', 'Töltés'];
+
+const meta = CATEGORIES.teszt;
+const jsonLd = [
+  collectionLd({
+    name: meta.plural,
+    description: meta.seoLead,
+    path: '/tesztek/',
+    items: cards.map((i) => ({ title: i.title, url: i.url })),
+  }),
+  breadcrumbLd([
+    { name: 'Zöldkocsi', path: '/' },
+    { name: meta.plural, path: '/tesztek/' },
+  ]),
+];
 ---
-<Base
-  title="Tesztek"
-  description="Minden Zöldkocsi elektromosautó-teszt: valós fogyasztás, hatótáv és töltési idő, egy táblázatban."
->
+<Base title={meta.seoTitle} description={meta.seoLead} jsonLd={jsonLd}>
   <section class="container-editorial py-14">
     <span class="label-editorial text-lime">Zöldkocsi mérések</span>
     <h1 class="mt-4 text-h1 text-text">Tesztek</h1>

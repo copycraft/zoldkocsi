@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
 import { getPublishedArticles, getFeed } from '../../lib/content';
-import { newsArticleLd } from '../../lib/seo';
+import { newsArticleLd, breadcrumbLd } from '../../lib/seo';
 import { CATEGORIES, categorySlug } from '../../lib/taxonomy';
 
 export async function getStaticPaths() {
@@ -25,6 +25,12 @@ const jsonLd = newsArticleLd({
   section: meta.label,
 });
 
+const breadcrumb = breadcrumbLd([
+  { name: 'Zöldkocsi', path: '/' },
+  { name: meta.plural, path: `/${meta.slug}/` },
+  { name: data.title, path: Astro.url.pathname },
+]);
+
 const feed = await getFeed();
 const related = feed
   .filter((i) => i.id !== entry.id)
@@ -44,7 +50,7 @@ const related = feed
   tags={data.tags}
   hero={data.hero}
   related={related}
-  jsonLd={jsonLd}
+  jsonLd={[jsonLd, breadcrumb]}
 >
   <Content />
 </Article>

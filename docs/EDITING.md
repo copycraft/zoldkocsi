@@ -59,6 +59,27 @@ Táblázat:
 A táblázat automatikusan megkapja a szürke fejlécet, a vékony kereteket és a
 számokhoz a fix szélességű számjegyeket.
 
+### Két buktató
+
+**Az elválasztó vonal elé tegyél üres sort.** Ha a `---` közvetlenül egy
+szövegsor alatt áll, a Markdown nem vonalnak veszi, hanem **címmé alakítja a
+fölötte lévő sort**:
+
+```markdown
+Ez a bekezdés óriási címsorrá válik.
+---
+
+Ez viszont jó:
+
+Ez marad bekezdés.
+
+---
+```
+
+**Egy `#` nem baj.** A cikk címét (H1) a rendszer teszi ki a szerkesztőben
+megadott Cím mezőből. Ha a szövegbe is írsz `# Valamit`, abból magától alcím
+lesz — nem lesz belőle két főcím az oldalon.
+
 ## Kép a szövegbe
 
 Két lépés:

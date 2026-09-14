@@ -1,7 +1,19 @@
 ---
-/* §38 search. Pagefind: static index built from dist/, no backend, no API key.
-   The UI script loads on interaction, so the page itself still ships ~0 JS. */
+/* §38 keresőoldal.
+ *
+ * A keresés maga a felső sáv felugró ablaka (SearchModal.astro). Ez az oldal
+ * csak a belépési pont hozzá: ide mutat a JS nélküli link, a Ctrl+K-t nem
+ * ismerő telefon, és a Google „sitelinks searchbox”-a is (/kereses/?q=…).
+ *
+ * Korábban itt a Pagefind gyári felülete futott — 120 kB JS és 14 kB CSS,
+ * minden látogatónak, aki erre az oldalra tévedt, ráadásul egy MÁSODIK,
+ * máshogy kinéző keresővel. A felugró ablak ugyanazt tudja 45 kB-ból, és
+ * csak akkor tölt, ha tényleg keresnek.
+ */
 import Base from '../../layouts/Base.astro';
+import { CATEGORIES } from '../../lib/taxonomy';
+
+const rovatok = Object.values(CATEGORIES);
 ---
 <Base
   title="Keresés"
@@ -10,46 +22,43 @@ import Base from '../../layouts/Base.astro';
 >
   <section class="container-read py-14">
     <h1 class="text-h1 text-text">Keresés</h1>
-    <p class="mt-4 text-secondary">Autó, márka, téma — magyar ékezetekkel is.</p>
-    <div id="search" class="mt-8"></div>
+    <p class="mt-4 max-w-[54ch] text-lg leading-relaxed text-secondary">
+      Autó, márka, téma — magyar ékezetekkel is. A keresőmező a lap tetején
+      bárhonnan előhívható a <kbd class="search__kbd">Ctrl</kbd>
+      <kbd class="search__kbd">K</kbd> billentyűvel.
+    </p>
+
+    <button type="button" data-search-open class="btn-primary mt-8">
+      Keresés megnyitása
+    </button>
+
+    <!-- JS nélkül a Pagefind sem működne (a keresés a böngészőben fut), ezért
+         ott nem egy néma mezőt hagyunk, hanem a rovatokat: azok statikus
+         oldalak, és tényleg elvezetnek valahová. -->
+    <nav class="mt-14 border-t border-border pt-8">
+      <h2 class="label-editorial text-muted">Vagy böngéssz rovat szerint</h2>
+      <ul class="mt-5 flex flex-wrap gap-3">
+        {
+          rovatok.map((r) => (
+            <li>
+              <a href={`/${r.slug}/`} class="btn-secondary">
+                {r.plural}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </section>
 
-  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
-  <!-- is:inline: the bundle is generated into dist/ AFTER the Astro build, so
-       it must not go through Rollup resolution. -->
   <script is:inline>
-    import("/pagefind/pagefind-ui.js").then(() => {
-      new window.PagefindUI({
-        element: "#search",
-        showSubResults: true,
-        translations: {
-          placeholder: "Keresés a Zöldkocsin...",
-          zero_results: "Nincs találat erre: [SEARCH_TERM]",
-          many_results: "[COUNT] találat erre: [SEARCH_TERM]",
-          one_result: "1 találat erre: [SEARCH_TERM]",
-          searching: "Keresés…",
-          clear_search: "Törlés",
-          load_more: "További találatok",
-        },
-      });
-    });
+    // A ?q= a Google sitelinks searchboxából és a megosztott keresőlinkekből
+    // jön. A felugró ablak scriptje a törzs végén ül, ezért megvárjuk.
+    (() => {
+      const q = new URLSearchParams(location.search).get('q') ?? '';
+      const nyit = () => window.zkSearch?.open(q);
+      if (window.zkSearch) nyit();
+      else window.addEventListener('DOMContentLoaded', nyit, { once: true });
+    })();
   </script>
-
-  <style is:global>
-    /* Pagefind UI mapped onto the Zöldkocsi tokens (§38) */
-    #search {
-      --pagefind-ui-primary: var(--color-text);
-      --pagefind-ui-text: var(--color-secondary);
-      --pagefind-ui-background: var(--color-surface);
-      --pagefind-ui-border: var(--color-border);
-      --pagefind-ui-tag: var(--color-surface-2);
-      --pagefind-ui-border-width: 1px;
-      --pagefind-ui-border-radius: var(--radius-sm);
-      --pagefind-ui-font: var(--font-body);
-    }
-    #search mark {
-      background: transparent;
-      color: var(--color-lime);
-    }
-  </style>
 </Base>

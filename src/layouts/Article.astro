@@ -29,7 +29,7 @@ interface Props {
   tags?: string[];
   hero: { src: ImageMetadata; alt: string; credit?: string };
   related?: FeedItem[];
-  jsonLd?: Record<string, unknown>;
+  jsonLd?: Record<string, unknown> | (Record<string, unknown> | undefined)[];
 }
 const {
   slug,
@@ -54,6 +54,7 @@ const {
   ogType="article"
   ogImage={`/og/${slug}.jpg`}
   jsonLd={jsonLd}
+  article={{ publishedAt, updatedAt, author, section: categoryLabel, tags }}
   minimalNav
 >
   <article data-pagefind-body>

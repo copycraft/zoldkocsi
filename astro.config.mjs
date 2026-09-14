@@ -3,6 +3,11 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import rehypeFigure from './src/lib/rehype-figure.mjs';
 import remarkUploads from './src/lib/remark-uploads.mjs';
+import rehypeDemoteH1 from './src/lib/rehype-demote-h1.mjs';
+import { lastmodMap } from './src/lib/sitemap-dates.mjs';
+
+// Egyszer olvassuk be, nem cikkenkent: a sitemap serialize-e minden URL-re lefut.
+const LASTMOD = lastmodMap();
 
 export default defineConfig({
   // Canonical URLs, sitemap and JSON-LD are built from this. Override with
@@ -33,7 +38,10 @@ export default defineConfig({
     // a Markdown cim-reszebol: ![alt](kep.jpg "kepalairas")
     // A csupasz fajlnevet kiegesziti az uploads utvonallal: eleg a fajlnev.
     remarkPlugins: [remarkUploads],
-    rehypePlugins: [rehypeFigure],
+    // A demotalas a figure ELOTT fut: ha egy magaban allo kep h1-be kerult
+    // (setext cimsor), akkor a rehypeFigure mar h2-kent latja — es ugyanugy
+    // kiemeli belole. A ket bovitmeny igy nem szamit egymas sorrendjere.
+    rehypePlugins: [rehypeDemoteH1, rehypeFigure],
   },
 
   build: {
@@ -47,7 +55,25 @@ export default defineConfig({
     defaultStrategy: 'hover',
   },
 
-  integrations: [sitemap({ i18n: { defaultLocale: 'hu', locales: { hu: 'hu-HU' } } })],
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'hu', locales: { hu: 'hu-HU' } },
+
+      // A keresooldal noindex (src/pages/kereses/index.astro). Ha benne hagynank
+      // a sitemapben, ket ellentetes jelzest kuldenenk a Google-nek ugyanarrol
+      // az oldalrol: "jard be" es "ne indexeld".
+      filter: (page) => !page.includes('/kereses/'),
+
+      // A <lastmod> a tartalom frontmatterebol jon, nem a build idejebol:
+      // kulonben minden deploy ugy nezne ki, mintha minden cikk valtozott
+      // volna, es a jelzes ertektelenne valna.
+      serialize(item) {
+        const lastmod = LASTMOD.get(new URL(item.url).pathname);
+        if (lastmod) item.lastmod = lastmod.toISOString();
+        return item;
+      },
+    }),
+  ],
 
   vite: { plugins: [tailwindcss()] },
 });

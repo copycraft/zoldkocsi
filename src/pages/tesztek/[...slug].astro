@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
 import TestResult from '../../components/TestResult.astro';
 import { getPublishedTests, getFeed } from '../../lib/content';
-import { vehicleReviewLd } from '../../lib/seo';
+import { vehicleReviewLd, breadcrumbLd } from '../../lib/seo';
 import { num, huf } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -20,6 +20,12 @@ const jsonLd = vehicleReviewLd({
   url: new URL(Astro.url.pathname, Astro.site).href,
   image: new URL(data.hero.src.src, Astro.site).href,
 });
+
+const breadcrumb = breadcrumbLd([
+  { name: 'Zöldkocsi', path: '/' },
+  { name: 'Tesztek', path: '/tesztek/' },
+  { name: data.title, path: Astro.url.pathname },
+]);
 
 const feed = await getFeed();
 const related = feed.filter((i) => i.id !== entry.id && i.kind === 'test').slice(0, 3);
@@ -47,7 +53,7 @@ const spec: [string, string][] = [
   tags={data.tags}
   hero={data.hero}
   related={related}
-  jsonLd={jsonLd}
+  jsonLd={[jsonLd, breadcrumb]}
 >
   <Content />
 

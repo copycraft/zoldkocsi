@@ -1,0 +1,46 @@
+# Zöldkocsi — https://zoldkocsi.hu
+#
+# Enélkül a Cloudflare a saját, kezelt robots.txt-jét szolgálja ki, amiben
+# NINCS Sitemap-sor. Amint ez a fájl létezik, ez az érvényes — tehát a
+# Cloudflare AI-tiltásait is ide kellett átmenteni, különben csendben
+# eltűnnének.
+
+User-agent: *
+Allow: /
+
+# A kereső eredményoldala nincs indexelve (noindex), a Pagefind-index pedig
+# nem olvasmány: egyik sem való a találatok közé.
+Disallow: /kereses/
+Disallow: /pagefind/
+
+# Cloudflare Content Signals: a keresőindexelés rendben, a modelltanítás nem.
+# (search=yes = a Google/Bing indexelhet; ai-train=no = tanításra nem.)
+Content-Signal: search=yes, ai-train=no, use=reference
+
+# Modelltanító robotok. A keresőindexelést egyik sem érinti:
+# a Google-Extended NEM a Googlebot, a Search és a Discover ettől működik.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+Sitemap: https://zoldkocsi.hu/sitemap-index.xml

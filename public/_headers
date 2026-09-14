@@ -1,0 +1,46 @@
+# Cloudflare Pages fejlécek.
+#
+# A Pages alapértelmezése MINDENRE 4 óra (max-age=14400, must-revalidate) —
+# még a tartalom-hasheltnevű fájlokra is. Ez a Lighthouse "Use efficient cache
+# lifetimes" figyelmeztetése: a visszatérő olvasó négyóránként újratölti a
+# betűtípust és a CSS-t, pedig azok a nevükben hordozzák a verziót.
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+
+# A fájlnévben ott a tartalom hash-e: ha a tartalom változik, a NÉV változik.
+# Ezért ezt örökre el lehet tenni — nincs mit revalidálni rajta.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# A betűtípusok nem változnak; ha mégis, új fájlnevet kapnak (sync-fonts.mjs).
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Ezek fix néven élnek, és cikkenként újragyártódnak, tehát nem "immutable".
+# Egy nap után a böngésző rákérdez — a Facebook/Messenger úgyis saját ütemben
+# frissíti a bélyegképet.
+/og/*
+  Cache-Control: public, max-age=86400
+
+# A keresőindex minden publikáláskor újraíródik ugyanazon a néven: itt a
+# frissesség többet ér, mint a takarított kérés.
+/pagefind/*
+  Cache-Control: public, max-age=3600
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/*.png
+  Cache-Control: public, max-age=604800
+
+# A sitemap és a robots.txt nem cache-elendő sokáig: ezeken múlik, milyen
+# gyorsan veszi észre a Google az új cikket.
+/sitemap-index.xml
+  Cache-Control: public, max-age=600
+/sitemap-0.xml
+  Cache-Control: public, max-age=600
+/robots.txt
+  Cache-Control: public, max-age=600
+/rss.xml
+  Cache-Control: public, max-age=600

@@ -4,7 +4,7 @@
    lap saját tipográfiájában jelennek meg, és nem kell egy idegen dizájnt
    felülstílusozni.
 
-   A kereső kódja CSAK az első megnyitáskor töltődik le (~120 kB). Aki nem
+   A kereső kódja CSAK az első megnyitáskor töltődik le (~45 kB). Aki nem
    keres, nem fizet érte — ez volt az egész oldal alapelve. */
 ---
 <div id="zk-search" hidden class="search" role="dialog" aria-modal="true" aria-label="Keresés">
@@ -37,10 +37,14 @@
 
 <script is:inline>
   (() => {
-    const box = document.getElementById('zk-search');
-    const input = document.getElementById('zk-search-input');
-    const list = document.getElementById('zk-search-results');
-    if (!box || !input || !list) return;
+    // A ClientRouter (view transitions) egy inline scriptet CSAK EGYSZER futtat
+    // le, a törzset viszont minden oldalváltásnál kicseréli. Ezért nem szabad
+    // elemre mutató hivatkozást eltenni: a másodikként megnyitott oldalon az
+    // már egy leválasztott, sehol nem látszó csomópont lenne — a keresőgomb
+    // némán nem csinálna semmit. Mindig frissen keressük ki őket.
+    const el = (id) => document.getElementById(id);
+
+    if (window.zkSearch) return; // ne kössük be kétszer ugyanazt
 
     let pagefind = null;
     let items = [];
@@ -61,6 +65,9 @@
     }
 
     function render(results, term) {
+      const list = el('zk-search-results');
+      if (!list) return;
+
       if (!term.trim()) {
         list.innerHTML = '<p class="search__hint">Írj be egy autót, márkát vagy témát.</p>';
         items = [];
@@ -98,7 +105,7 @@
     function setActive(i) {
       if (items.length === 0) return;
       active = (i + items.length) % items.length;
-      items.forEach((el, n) => el.classList.toggle('is-active', n === active));
+      items.forEach((node, n) => node.classList.toggle('is-active', n === active));
       items[active].scrollIntoView({ block: 'nearest' });
     }
 
@@ -117,36 +124,57 @@
       render(data, term);
     }
 
-    function open() {
+    function open(prefill) {
+      const box = el('zk-search');
+      const input = el('zk-search-input');
+      if (!box || !input) return;
+
       lastFocus = document.activeElement;
       box.hidden = false;
       document.body.style.overflow = 'hidden';
-      input.value = '';
-      render([], '');
+      input.value = prefill ?? '';
+      render([], input.value);
       input.focus();
-      ensureEngine();
+
+      if (input.value) run(input.value);
+      else ensureEngine();
     }
 
     function close() {
-      box.hidden = true;
+      const box = el('zk-search');
+      if (box) box.hidden = true;
       document.body.style.overflow = '';
       lastFocus?.focus();
     }
 
-    input.addEventListener('input', () => run(input.value));
+    const isOpen = () => {
+      const box = el('zk-search');
+      return !!box && !box.hidden;
+    };
 
-    box.addEventListener('click', (e) => {
-      if (e.target === box) close();
+    // Delegalt figyelok a `document`-en: ezt a ClientRouter nem csereli ki,
+    // tehat egyszeri bekotessel minden oldalon mukodik.
+    document.addEventListener('input', (e) => {
+      if (e.target?.id === 'zk-search-input') run(e.target.value);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target?.id === 'zk-search') return close(); // hatterre kattintas
+
+      const trigger = e.target.closest?.('[data-search-open]');
+      if (!trigger) return;
+      e.preventDefault();
+      open();
     });
 
     document.addEventListener('keydown', (e) => {
       const cmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
       if (cmdK) {
         e.preventDefault();
-        box.hidden ? open() : close();
+        isOpen() ? close() : open();
         return;
       }
-      if (box.hidden) return;
+      if (!isOpen()) return;
 
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowDown') {
@@ -160,12 +188,7 @@
       }
     });
 
-    // A keresolinkek felugrova valnak; JS nelkul a /kereses/ oldal marad.
-    document.addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-search-open]');
-      if (!trigger) return;
-      e.preventDefault();
-      open();
-    });
+    // A /kereses/ oldal innen nyitja meg magat, keresokifejezessel egyutt.
+    window.zkSearch = { open, close };
   })();
 </script>

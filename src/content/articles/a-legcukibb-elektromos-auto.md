@@ -1,6 +1,6 @@
 ---
 title: Fiat Topolino – A városi elektromos cukiság
-lead: "A Fiat visszahozta a legendás **Topolino** nevet, de ezúttal nem egy hagyományos kisautót, hanem egy ultra-kompakt, teljesen elektromos mopedautót alkottak meg a belvárosi közlekedéshez."
+lead: "A Fiat visszahozta a legendás Topolino nevet, de ezúttal nem egy hagyományos kisautót, hanem egy ultra-kompakt, teljesen elektromos mopedautót alkottak meg a belvárosi közlekedéshez."
 publishedAt: "2026-09-14T14:26:38.979Z"
 author: Vastag Koppány
 readingMinutes: 1

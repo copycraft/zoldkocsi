@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import CardGrid from '../../components/CardGrid.astro';
 import { getFeed } from '../../lib/content';
 import { CATEGORIES, type ArticleCategoryKey } from '../../lib/taxonomy';
+import { collectionLd, breadcrumbLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const feed = await getFeed();
@@ -18,10 +19,25 @@ export async function getStaticPaths() {
 
 const { key, items } = Astro.props;
 const meta = CATEGORIES[key];
+const path = `/${meta.slug}/`;
+
+const jsonLd = [
+  collectionLd({
+    name: meta.plural,
+    description: meta.seoLead,
+    path,
+    items: items.map((i) => ({ title: i.title, url: i.url })),
+  }),
+  breadcrumbLd([
+    { name: 'Zöldkocsi', path: '/' },
+    { name: meta.plural, path },
+  ]),
+];
 ---
-<Base title={meta.plural} description={`${meta.plural} a Zöldkocsin — magyar elektromosautó-magazin.`}>
+<Base title={meta.seoTitle} description={meta.seoLead} jsonLd={jsonLd}>
   <section class="container-editorial py-14">
     <h1 class="text-h1 text-text">{meta.plural}</h1>
+    <p class="mt-4 max-w-[62ch] text-lg leading-relaxed text-secondary">{meta.seoLead}</p>
     <p class="mt-4 text-small text-muted">{items.length} cikk</p>
   </section>
 
