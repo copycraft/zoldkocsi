@@ -19,3 +19,6 @@ src/assets/uploads/*
 
 # TypeScript inkrementális build cache — gépenként változik
 *.tsbuildinfo
+
+# Megosztokepek: a buildeles generalja a tartalombol
+public/og/

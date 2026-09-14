@@ -15,6 +15,8 @@ import { CATEGORIES } from '../lib/taxonomy';
 import type { FeedItem } from '../lib/content';
 
 interface Props {
+  /** A cikk slugja: ebbol all elo a megosztokep utvonala. */
+  slug: string;
   title: string;
   lead: string;
   categoryLabel: string;
@@ -30,6 +32,7 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 const {
+  slug,
   title,
   lead,
   categoryLabel,
@@ -49,7 +52,7 @@ const {
   title={title}
   description={lead}
   ogType="article"
-  ogImage={hero.src.src}
+  ogImage={`/og/${slug}.jpg`}
   jsonLd={jsonLd}
   minimalNav
 >

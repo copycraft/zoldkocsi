@@ -150,6 +150,39 @@
 
         return c.toDataURL('image/png');
       };
+
+      /**
+       * A wordmark atlatszo hatteren, hogy a megosztokepek also savjara
+       * ra lehessen illeszteni. Magas felbontasban keszul, a sharp
+       * kicsinyiti le — igy eles marad.
+       */
+      window.renderWordmark = async function () {
+        await document.fonts.load('700 200px "Space Grotesk"');
+        await document.fonts.ready;
+
+        const probe = document.createElement('canvas').getContext('2d');
+        probe.font = '700 200px "Space Grotesk"';
+        const wZold = probe.measureText('ZÖLD').width;
+        const total = probe.measureText('ZÖLDKOCSI').width;
+        const m = probe.measureText('ZÖLDKOCSI');
+
+        const pad = 20;
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(total) + pad * 2;
+        c.height = Math.ceil(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) + pad * 2;
+        const x = c.getContext('2d');
+
+        x.font = '700 200px "Space Grotesk"';
+        x.textBaseline = 'alphabetic';
+        const baseY = pad + m.actualBoundingBoxAscent;
+
+        x.fillStyle = '#F0F2F1';
+        x.fillText('ZÖLD', pad, baseY);
+        x.fillStyle = '#B8D94E';
+        x.fillText('KOCSI', pad + wZold, baseY);
+
+        return c.toDataURL('image/png');
+      };
     </script>
   </body>
 </html>
