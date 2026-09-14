@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import rehypeFigure from './src/lib/rehype-figure.mjs';
+import remarkUploads from './src/lib/remark-uploads.mjs';
 
 export default defineConfig({
   // Canonical URLs, sitemap and JSON-LD are built from this. Override with
@@ -26,6 +27,8 @@ export default defineConfig({
   markdown: {
     // A szovegbe tett kepek <figure>+<figcaption> parba kerulnek,
     // a Markdown cim-reszebol: ![alt](kep.jpg "kepalairas")
+    // A csupasz fajlnevet kiegesziti az uploads utvonallal: eleg a fajlnev.
+    remarkPlugins: [remarkUploads],
     rehypePlugins: [rehypeFigure],
   },
 

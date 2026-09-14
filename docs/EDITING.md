@@ -59,6 +59,30 @@ Táblázat:
 A táblázat automatikusan megkapja a szürke fejlécet, a vékony kereteket és a
 számokhoz a fix szélességű számjegyeket.
 
+## Kép a szövegbe
+
+Két lépés:
+
+1. **Töltsd fel a képet:** bal oldalt **Képek → Új létrehozása**. Adj neki
+   alt szöveget, és jegyezd meg a fájlnevét (a listában látszik).
+2. **Hivatkozz rá a szövegben**, elég a fájlnév:
+
+```markdown
+![Mi látszik a képen](kep.jpg "Ez lesz a képaláírás")
+```
+
+A build ebből lekerekített képet csinál, alatta a képaláírással, és
+automatikusan legyártja a kisebb változatokat is. A kép kattintásra
+kinagyítható.
+
+- A szögletes zárójelben az **alt szöveg**: mi látszik a képen. Ez kötelező,
+  képernyőolvasóknak és a Google-nek szól.
+- Az idézőjelben a **képaláírás**: ez jelenik meg a kép alatt, olvasóknak.
+  Elhagyható — akkor nem lesz felirat.
+
+> A kép a saját bekezdésében legyen, egyedül. Ha szöveg is van mellette
+> ugyanabban a sorban, a képaláírás nem jelenik meg.
+
 ## Írás közben érdemes
 
 - **Számokat magyar formában**: `18,4` és nem `18.4`

@@ -39,7 +39,7 @@ export const editorialFields: Field[] = [
     admin: {
       language: 'markdown',
       description:
-        '## alcím · **vastag** · [link](https://) · > idézet · táblázatok. A stílust a téma adja, itt csak a tartalom van.',
+        '## alcím · **vastag** · [link](https://) · > idézet · táblázatok · kép: ![alt](fajlnev.jpg "képaláírás") — a képet előbb töltsd fel a Képek közé, ide már csak a fájlneve kell. A stílust a téma adja, itt csak a tartalom van.',
     },
   },
   {
