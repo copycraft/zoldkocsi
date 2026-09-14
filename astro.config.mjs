@@ -19,9 +19,13 @@ export default defineConfig({
   image: {
     // Lean variant strategy: Cloudflare Pages caps a deployment at 20k files,
     // and every width x format is one file. 3 widths is enough for 1x/2x.
-    responsiveStyles: true,
-    layout: 'constrained',
     breakpoints: [640, 1024, 1600],
+
+    // Az Astro sajat reszponziv elrendezese (layout: constrained) height:auto-t
+    // tesz minden kepre, es ezzel felulirja a sajat h-full osztalyunkat. Mi
+    // viszont mindenhol kepararanyos dobozt hasznalunk object-cover-rel, tehat
+    // a kettő egymas ellen dolgozik: a kep nem tolti ki a dobozt, es alatta
+    // ures sav marad. A meretezest a sajat osztalyaink vegzik.
   },
 
   markdown: {

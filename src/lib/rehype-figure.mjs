@@ -10,6 +10,10 @@
  * Szándékosan nincs hozzá külön csomag: egy rövid fabejárás elég, és így nem
  * viszünk be függőséget azért, hogy egy elemet átnevezzünk.
  */
+
+/** Blokkelemek, amikben egy magában álló kép képnek szánt képet jelent. */
+const BLOCKS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+
 export default function rehypeFigure() {
   return (tree) => walk(tree);
 }
@@ -19,31 +23,10 @@ function walk(node) {
 
   for (let i = 0; i < node.children.length; i++) {
     const child = node.children[i];
+    const img = loneImageOf(child);
 
-    if (isLoneImageParagraph(child)) {
-      const img = child.children.find((c) => c.tagName === 'img');
-      const caption = img.properties?.title;
-
-      // A title attributum a kepaláírásba kerül, nem marad tooltipnek:
-      // ugyanaz a szöveg kétszer csak zavaró.
-      if (caption) delete img.properties.title;
-
-      node.children[i] = {
-        type: 'element',
-        tagName: 'figure',
-        properties: {},
-        children: caption
-          ? [
-              img,
-              {
-                type: 'element',
-                tagName: 'figcaption',
-                properties: {},
-                children: [{ type: 'text', value: caption }],
-              },
-            ]
-          : [img],
-      };
+    if (img) {
+      node.children[i] = toFigure(img);
       continue;
     }
 
@@ -51,13 +34,54 @@ function walk(node) {
   }
 }
 
-/** Csak akkor csomagolunk, ha a bekezdésben a képen kívül nincs más tartalom. */
-function isLoneImageParagraph(node) {
-  if (node?.type !== 'element' || node.tagName !== 'p') return false;
+function toFigure(img) {
+  const caption = img.properties?.title;
 
-  const meaningful = node.children.filter(
+  // A title attributum a kepaláírásba kerül, nem marad tooltipnek:
+  // ugyanaz a szöveg kétszer csak zavaró.
+  if (caption) delete img.properties.title;
+
+  // A kep sajat burkot kap: erre ul ra a nagyito jelzes, hogy a figcaption
+  // magassaga ne tolja el.
+  const frame = {
+    type: 'element',
+    tagName: 'span',
+    properties: { className: ['zoomable'] },
+    children: [img],
+  };
+
+  return {
+    type: 'element',
+    tagName: 'figure',
+    properties: {},
+    children: caption
+      ? [
+          frame,
+          {
+            type: 'element',
+            tagName: 'figcaption',
+            properties: {},
+            children: [{ type: 'text', value: caption }],
+          },
+        ]
+      : [frame],
+  };
+}
+
+/**
+ * Visszaadja a kepet, ha a blokkban a kepen kivul nincs mas tartalom.
+ *
+ * Nem csak bekezdesre nezunk: ha a szerkeszto egy kep ala "---"-t ir, a
+ * Markdown a kepet CIMSORRA alakitja (setext heading). Ez konnyen megtortenik,
+ * es a kep ilyenkor sem maradhat keret es kepalairas nelkul.
+ */
+function loneImageOf(node) {
+  if (node?.type !== 'element' || !BLOCKS.has(node.tagName)) return null;
+
+  const meaningful = (node.children ?? []).filter(
     (c) => !(c.type === 'text' && c.value.trim() === ''),
   );
 
-  return meaningful.length === 1 && meaningful[0].tagName === 'img';
+  if (meaningful.length !== 1) return null;
+  return meaningful[0].tagName === 'img' ? meaningful[0] : null;
 }
