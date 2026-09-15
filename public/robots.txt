@@ -4,6 +4,12 @@
 # NINCS Sitemap-sor. Amint ez a fájl létezik, ez az érvényes — tehát a
 # Cloudflare AI-tiltásait is ide kellett átmenteni, különben csendben
 # eltűnnének.
+#
+# A kiszolgált fájlban a Cloudflare a saját blokkját ELÉ fűzi, ezért a
+# tiltások kétszer látszanak. Ez nem hiba: a robotok az azonos csoportokat
+# összevonják, és a két lista ugyanazt mondja. Ha zavar, a Cloudflare
+# irányítópultján (AI Crawl Control → Manage robots.txt) kikapcsolható —
+# ez a fájl akkor is önmagában teljes.
 
 User-agent: *
 Allow: /
