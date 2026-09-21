@@ -173,7 +173,11 @@ const metaDescription = forSerp(description);
       if ('serviceWorker' in navigator && !window.__zkSwReg) {
         window.__zkSwReg = true;
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {
+          // updateViaCache:'none' — a worker fajljat SOHA ne a HTTP-gyorsitotarbol
+          // vegye. A Cloudflare felulirja a fejleceinket ezen a fajlon
+          // (no-cache helyett 4 orat ad), es ez az egyetlen pont, ahol ez nem
+          // csak lassulas lenne: ezen keresztul frissul minden mas.
+          navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
             // Lehet privat ablak, kikapcsolt tarhely vagy vallalati szabaly.
             // Ilyenkor az oldal ugyanugy mukodik, csak halozat nelkul nem.
           });

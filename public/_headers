@@ -38,7 +38,7 @@
 # frissülne minden más. Ha ez beragad a gyorsítótárba, az olvasó a régi
 # oldalt kapja, és semmi nem tudja onnan kimozdítani.
 /sw.js
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=0, must-revalidate
   Content-Type: text/javascript; charset=utf-8
 
 /manifest.webmanifest
