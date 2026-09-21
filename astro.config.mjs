@@ -62,7 +62,7 @@ export default defineConfig({
       // A keresooldal noindex (src/pages/kereses/index.astro). Ha benne hagynank
       // a sitemapben, ket ellentetes jelzest kuldenenk a Google-nek ugyanarrol
       // az oldalrol: "jard be" es "ne indexeld".
-      filter: (page) => !page.includes('/kereses/'),
+      filter: (page) => !page.includes('/kereses/') && !page.includes('/offline/'),
 
       // A <lastmod> a tartalom frontmatterebol jon, nem a build idejebol:
       // kulonben minden deploy ugy nezne ki, mintha minden cikk valtozott

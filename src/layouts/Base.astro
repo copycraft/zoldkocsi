@@ -91,6 +91,14 @@ const metaDescription = forSerp(description);
     <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
+    <!-- Telepitheto alkalmazas. A manifest adja a nevet, az ikont es a
+         nyitokepernyot; az iOS ezek egy reszet a mai napig sajat cimkekbol
+         olvassa ki, ezert all itt mindketto. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Zöldkocsi" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
     <!-- Only the display face is preloaded: it paints the headline, which is the LCP element -->
     <link
       rel="preload"
@@ -157,5 +165,20 @@ const metaDescription = forSerp(description);
     </main>
     <Footer />
     <SearchModal />
+
+    <script is:inline>
+      // A service worker bejegyzese. A `load` utan, hogy ne versenyezzen a
+      // cikk betoltesevel: a latogato elso elmenye ne lassuljon attol, amitol
+      // a MASODIK latogatas lesz gyorsabb.
+      if ('serviceWorker' in navigator && !window.__zkSwReg) {
+        window.__zkSwReg = true;
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {
+            // Lehet privat ablak, kikapcsolt tarhely vagy vallalati szabaly.
+            // Ilyenkor az oldal ugyanugy mukodik, csak halozat nelkul nem.
+          });
+        });
+      }
+    </script>
   </body>
 </html>

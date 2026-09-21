@@ -90,6 +90,49 @@ npm run dev            # http://localhost:3001/admin
 
 ---
 
+## Telepíthető alkalmazás (PWA)
+
+Az oldal felrakható a kezdőképernyőre, és korlátozottan offline is működik.
+
+| Rész | Hol | Mit csinál |
+| --- | --- | --- |
+| Leíró | `src/pages/manifest.webmanifest.ts` | név, ikonok, színek, rovat-gyorsgombok |
+| Service worker | `src/pages/sw.js.ts` | gyorsítótárazás és offline tartalék |
+| Offline oldal | `src/pages/offline.astro` | ez jelenik meg, ha nincs háló és nincs tárolt másolat |
+| Telepítés gomb | `src/components/Footer.astro` | csak akkor látszik, ha a böngésző felajánlja |
+
+Mindkettő azért **végpont** és nem statikus fájl, mert generált: a manifestbe a
+rovatok kerülnek be a taxonómiából, a workerbe pedig a build ideje
+verzióbélyegnek.
+
+**Mi működik offline:** amit az olvasó korábban megnyitott. Nem töltjük le előre
+az egész lapot — egy magazin nőni fog, és egy növekvő letöltés az első
+látogatást büntetné.
+
+**Gyorsítótár-szabályok** (`sw.js.ts`): az oldalletöltésnél mindig a hálózat
+nyer, a tár csak háló a végén — friss cikk fontosabb, mint pár ezredmásodperc.
+A `/_astro/` és `/fonts/` tartalom-hashelt, azt örökre eltesszük. A keresőindex
+mindig hálózatról jön: egy elavult index nem létező cikkekre mutatna.
+
+Újragyártás, ha a logó vagy a dizájn változik:
+
+```bash
+npm run icons
+```
+
+```bash
+npm run preview
+```
+
+```bash
+npm run screenshots
+```
+
+A képernyőképek a telepítési ablakhoz kellenek, és futó előnézeti szervert
+igényelnek. A méreteiknek egyezniük kell a manifestben megadottakkal.
+
+---
+
 ## Dokumentáció
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — miért ezek a döntések, és mikor kell újragondolni

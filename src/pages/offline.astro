@@ -1,0 +1,48 @@
+---
+/* Ez az oldal akkor jelenik meg, ha nincs kapcsolat, és a kért cikk nincs meg
+   a gyorsítótárban. §60 hibaállapot: csendes, szerkesztői, egy kiút.
+
+   Szándékosan nem ígér semmit ("minden cikk elérhető offline"), mert nem igaz:
+   csak az van meg, amit az olvasó korábban megnyitott. */
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Nincs kapcsolat"
+  description="Ez az oldal internetkapcsolat nélkül nem érhető el."
+  noindex
+>
+  <section class="container-read flex min-h-[55vh] flex-col justify-center py-20">
+    <span class="label-editorial text-muted">Zöldkocsi</span>
+    <h1 class="mt-5 text-h2 text-text">Most nincs kapcsolat.</h1>
+    <p class="mt-4 max-w-[46ch] text-lg leading-relaxed text-secondary">
+      Ezt az oldalt nem tudjuk betölteni, mert nincs internet. A korábban
+      megnyitott cikkek viszont offline is olvashatók.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <button type="button" data-ujra class="btn-primary">Újrapróbálom</button>
+      <a href="/" class="btn-secondary">Főoldal</a>
+    </div>
+
+    <p data-allapot hidden class="mt-6 text-small text-muted">
+      Még mindig nincs kapcsolat.
+    </p>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const gomb = document.querySelector('[data-ujra]');
+      const allapot = document.querySelector('[data-allapot]');
+      if (!gomb) return;
+
+      gomb.addEventListener('click', () => {
+        if (navigator.onLine) location.reload();
+        else if (allapot) allapot.hidden = false;
+      });
+
+      // Ha közben visszajön a háló, töltsük újra magunktól — az olvasónak ne
+      // kelljen találgatnia, mikor érdemes újra megnyomni a gombot.
+      window.addEventListener('online', () => location.reload());
+    })();
+  </script>
+</Base>

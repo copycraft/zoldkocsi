@@ -28,6 +28,26 @@ const about = [
       <p class="max-w-[26ch] text-small leading-relaxed text-on-ink-muted">
         Elektromos autók.<br />Valós adatok.<br />Magyar utak.
       </p>
+
+      <!-- Telepites gomb. Rejtve indul, es csak akkor jelenik meg, ha a
+           bongeszo tenylegesen fel tudja ajanlani — kulonben egy sosem
+           mukodo gomb allna itt. Aki mar telepitette, szinten nem latja. -->
+      <button
+        type="button"
+        data-telepites
+        hidden
+        class="mt-2 inline-flex w-fit items-center gap-2 rounded-(--radius-btn) border border-ink-border px-3.5 py-2 text-small text-on-ink-secondary transition-colors duration-[120ms] ease hover:border-lime hover:text-lime"
+      >
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+        Alkalmazásként
+      </button>
     </div>
 
     <nav class="flex flex-col gap-2.5" aria-label="Rovatok">
@@ -61,3 +81,47 @@ const about = [
     <div class="container-editorial py-5 text-small text-on-ink-muted">© {year} Zöldkocsi</div>
   </div>
 </footer>
+
+<script is:inline>
+  (() => {
+    // A ClientRouter az inline scriptet csak egyszer futtatja le, a torzset
+    // viszont minden oldalvaltasnal kicsereli — ezert az esemenyt a
+    // `window`-on fogjuk el, a gombot pedig hasznalatkor keressuk ki.
+    if (window.__zkTelepites) return;
+    window.__zkTelepites = true;
+
+    let ajanlat = null;
+
+    const gombok = () => document.querySelectorAll('[data-telepites]');
+    const mutasd = (latszik) => gombok().forEach((g) => (g.hidden = !latszik));
+
+    // A bongeszo ezzel jelzi, hogy telepithetonek talalja az oldalt. Az
+    // alapertelmezett sav helyett mi valasztjuk meg, hol kerdezunk ra.
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      ajanlat = e;
+      mutasd(true);
+    });
+
+    window.addEventListener('appinstalled', () => {
+      ajanlat = null;
+      mutasd(false);
+    });
+
+    document.addEventListener('click', async (e) => {
+      const gomb = e.target.closest?.('[data-telepites]');
+      if (!gomb || !ajanlat) return;
+
+      gomb.disabled = true;
+      ajanlat.prompt();
+      await ajanlat.userChoice;
+      // Egy ajanlat egyszer hasznalhato fel. Ha nemet mondott, ne eroltessuk:
+      // a bongeszo ugyis ujra felajanlja majd, ha gyakran visszater.
+      ajanlat = null;
+      mutasd(false);
+    });
+
+    // Aki mar az alkalmazasbol olvas, annak nincs mit telepitenie.
+    if (window.matchMedia('(display-mode: standalone)').matches) mutasd(false);
+  })();
+</script>

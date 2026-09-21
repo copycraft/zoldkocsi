@@ -18,6 +18,7 @@ Allow: /
 # nem olvasmány: egyik sem való a találatok közé.
 Disallow: /kereses/
 Disallow: /pagefind/
+Disallow: /offline/
 
 # Cloudflare Content Signals: a keresőindexelés rendben, a modelltanítás nem.
 # (search=yes = a Google/Bing indexelhet; ai-train=no = tanításra nem.)

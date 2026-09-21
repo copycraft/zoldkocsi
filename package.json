@@ -10,7 +10,9 @@
     "check": "astro check",
     "deploy": "bash scripts/deploy.sh",
     "fonts": "node scripts/sync-fonts.mjs",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "icons": "node scripts/make-maskable.mjs",
+    "screenshots": "node scripts/make-screenshots.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.11",
