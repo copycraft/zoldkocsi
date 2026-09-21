@@ -37,6 +37,12 @@
 # A service workert SOHA nem szabad sokáig eltenni: ezen a fájlon keresztül
 # frissülne minden más. Ha ez beragad a gyorsítótárba, az olvasó a régi
 # oldalt kapja, és semmi nem tudja onnan kimozdítani.
+#
+# FIGYELEM: a Cloudflare Pages ezt a sort NEM tartja be. Bármit írunk ide,
+# 4 óránál rövidebbet nem ad a nem hashelt fájlokra — mérve: a "no-cache"-ből
+# max-age=14400 lett, a "max-age=0, must-revalidate"-ból max-age=14400,
+# must-revalidate. A tényleges védelem ezért nem itt van, hanem a
+# regisztrációnál: updateViaCache:'none' (src/layouts/Base.astro).
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
   Content-Type: text/javascript; charset=utf-8
