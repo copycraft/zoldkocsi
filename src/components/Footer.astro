@@ -11,11 +11,29 @@ const sections = [
   { label: 'Útmutató', href: '/utmutato/' },
 ];
 
-const about = [
+/**
+ * MÉG NEM LÉTEZŐ OLDALAK — szándékosan nincsenek kirakva.
+ *
+ * Ezek a linkek korábban itt álltak a láblécben, és minden oldalról 404-re
+ * vittek. Egy törött link a láblécben rosszabb a hiányzónál: az olvasó
+ * hibának látja, a Google pedig minden oldalról egy nem létező címre mutató
+ * hivatkozást talál.
+ *
+ * Ha megírod valamelyiket, told át az `about` tömbbe — a lábléc ettől
+ * magától megjeleníti. Addig itt maradnak emlékeztetőnek, nem törölve:
+ *
+ * - Mérési módszer (/meresi-modszer/) — ez a fontosabb. A lap egész állítása
+ *   az, hogy VALÓS adatokat mér; ennek a hitelét az adja, ha leírod, hogyan.
+ *   Milyen útvonal, milyen hőmérséklet, hányszor, milyen abroncsnyomással.
+ * - Rólunk (/rolunk/) — ki írja a lapot, és miből él. A Google a hírtartalmat
+ *   értékelő szempontjai közt külön nézi, hogy azonosítható-e a szerző.
+ */
+const TERVEZETT = [
   { label: 'Mérési módszer', href: '/meresi-modszer/' },
   { label: 'Rólunk', href: '/rolunk/' },
-  { label: 'RSS', href: '/rss.xml' },
 ];
+
+const about = [{ label: 'RSS', href: '/rss.xml' }];
 ---
 <!-- mt-24: a labléc ne ütközzön neki a tartalomnak. A vilagos ujratervezesnel
      ez a margo kiesett, es a cikk vege azonnal a footerbe futott. -->
