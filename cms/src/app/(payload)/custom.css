@@ -75,3 +75,45 @@
 .zk-md__allapot--hiba {
   color: var(--theme-error-500, #e5484d);
 }
+
+/* Másolható Markdown-hivatkozás a kép adatlapján
+   (src/components/MediaMarkdown.tsx). */
+.zk-mdlink__sor {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.zk-mdlink__cimke {
+  flex: 0 0 9rem;
+  font-size: 0.85rem;
+  color: var(--theme-elevation-600);
+}
+
+/* A kód maga hosszú lehet; hadd vigye el a maradék helyet, és ha mégsem fér,
+   inkább görgessen, mint hogy szétfeszítse az űrlapot. */
+.zk-mdlink__kod {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  user-select: all;
+}
+
+@media (max-width: 40rem) {
+  .zk-mdlink__sor {
+    flex-wrap: wrap;
+  }
+
+  .zk-mdlink__cimke {
+    flex-basis: 100%;
+  }
+}

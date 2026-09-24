@@ -70,5 +70,18 @@ export const Media: CollectionConfig = {
       label: 'Fotó forrása',
       admin: { description: 'Pl. „Zöldkocsi” vagy a gyártó neve.' },
     },
+    {
+      // Nem tárol semmit: a fájlnévből és az alt mezőből állítja össze a
+      // cikkbe másolható hivatkozást. Az alt és a forrás FÖLÖTT nem lehet,
+      // mert azok értékéből dolgozik.
+      name: 'beszuras',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/components/MediaMarkdown#MediaMarkdown',
+        },
+      },
+    },
   ],
 };
+
