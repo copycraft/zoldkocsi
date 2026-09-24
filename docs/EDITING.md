@@ -113,6 +113,15 @@ kinagyítható.
 Fájlnévvel nem kell foglalkoznod: az ékezetet és a szóközt a rendszer
 lecseréli, és a végleges nevet írja be a szövegbe.
 
+### Korábban feltöltött kép újra
+
+Nyisd meg a **Képek** közt, és a kép adatlapján ott a kész hivatkozás
+**Másolás** gombbal. Ha a *Fotó forrása* ki van töltve, egy második változat
+is megjelenik, amiben abból képaláírás lesz.
+
+Ne gépeld át kézzel a fájlnevet: egy elgépelt név nem ad hibaüzenetet, csak
+a kép nem jelenik meg a cikkben.
+
 ## Írás közben érdemes
 
 - **Számokat magyar formában**: `18,4` és nem `18.4`
