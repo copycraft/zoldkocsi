@@ -3,7 +3,7 @@ title: "1338 kilométer egy töltéssel: Guinness-rekordot állított fel az Aud
 lead: "Miko Marczyk egy szériás Audi A6 Sportback e-tronnal 1338 kilométert tett meg egyetlen töltéssel Lengyelországban."
 publishedAt: "2026-09-24T19:00:00.000Z"
 author: Vastag Koppány
-readingMinutes: 1
+readingMinutes: 2
 category: hírek
 featured: true
 tags:
@@ -41,6 +41,8 @@ A rekordautó tehát **72 százalékkal** ment tovább a hivatalos hatótávnál
 ## Hol a trükk?
 
 Az Audi szerint Marczyk normál forgalomban vezetett, sokszor csúcsidőben, átlagosan 15 fokban. Átlagsebességet a gyártó nem közölt, de a távból és az időből **nagyjából 30 km/h** jön ki. Marczyk maga is elismerte, hogy autópálya-tempónál a fogyasztás közel háromszoros. Ezzel számolva a sztrádás hatótáv inkább 450 kilométer körül lehet.
+
+![Audi A6  E-tron](a6e20235920-s.jpg)
 
 Az autó is sokat hozzátett:
 

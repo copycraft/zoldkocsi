@@ -1,0 +1,236 @@
+---
+/**
+ * Értesítés új cikkről — a lábléc blokkja.
+ *
+ * Értesítést szándékosan csak a TELEPÍTETT alkalmazásból lehet kérni. Nem
+ * csak azért, mert így kértük: iPhone-on a böngésző amúgy sem ad rá
+ * lehetőséget, csak a kezdőképernyőre kitett appnak. Ha a böngészőben is
+ * felkínálnánk, a felhasználók fele olyan gombot nyomna meg, ami náluk soha
+ * nem működhet.
+ *
+ * A blokk rejtve indul, és csak akkor jelenik meg, ha a böngésző tud
+ * értesítést kezelni. Enélkül egy örökre használhatatlan doboz állna itt.
+ */
+
+/** A küldő nyilvános kulcsa. Nem titok: ez azonosítja a Zöldkocsit a push-szolgáltató felé. */
+const VAPID = 'BFuxXbq4g7hv-Iwk75Zm_frG0NtBh3N1f0E7fJPi58eON1dMAyVBHfG1UVYoqwHVi4PZHkDkIAJldddirN4P27A';
+
+/** Az értesítésküldő. Külön fut, mert a lap statikus, és a gép alhat. */
+const KULDO = 'https://zoldkocsi-ertesites.vastagkoppany.workers.dev';
+---
+
+<div class="mt-4 flex max-w-[30ch] flex-col items-start gap-2.5" data-ert hidden>
+  <span class="text-small font-semibold text-on-ink">Értesítés új cikkről</span>
+
+  <p class="text-small leading-relaxed text-on-ink-muted" data-ert-szoveg></p>
+
+  <button
+    type="button"
+    data-ert-gomb
+    hidden
+    class="inline-flex w-fit items-center gap-2 rounded-(--radius-btn) border border-ink-border px-3.5 py-2 text-small text-on-ink-secondary transition-colors duration-[120ms] ease hover:border-lime hover:text-lime disabled:opacity-50"
+  >
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-ert-ikon>
+      <path
+        d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+    </svg>
+    <span data-ert-gombszoveg></span>
+  </button>
+
+  <button
+    type="button"
+    data-ert-ki
+    hidden
+    class="w-fit text-small text-on-ink-muted underline underline-offset-4 transition-colors duration-[120ms] ease hover:text-lime"
+  >
+    Kikapcsolom
+  </button>
+</div>
+
+<script is:inline define:vars={{ VAPID, KULDO }}>
+  (() => {
+    if (window.__zkErtesites) return;
+    window.__zkErtesites = true;
+
+    const TAMOGATOTT =
+      'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+    /** A kezdőképernyőről indítva fut-e. A navigator.standalone a régi iOS-é. */
+    const telepitve = () =>
+      window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+    const iOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    /** A base64url kulcsból az a bájttömb, amit a pushManager vár. */
+    const kulcsBajtok = (b64) => {
+      const toltes = '='.repeat((4 - (b64.length % 4)) % 4);
+      const sima = (b64 + toltes).replace(/-/g, '+').replace(/_/g, '/');
+      const nyers = atob(sima);
+      return Uint8Array.from(nyers, (c) => c.charCodeAt(0));
+    };
+
+    let ajanlat = null; // a böngésző telepítési ajánlata, ha adott ilyet
+
+    const elem = (n) => document.querySelector('[data-ert' + (n ? '-' + n : '') + ']');
+
+    async function feliratkozas() {
+      const reg = await navigator.serviceWorker.ready;
+      return reg.pushManager.getSubscription();
+    }
+
+    async function rajzol() {
+      const doboz = elem();
+      if (!doboz) return;
+
+      if (!TAMOGATOTT) {
+        doboz.hidden = true;
+        return;
+      }
+      doboz.hidden = false;
+
+      const szoveg = elem('szoveg');
+      const gomb = elem('gomb');
+      const gombSzoveg = elem('gombszoveg');
+      const ki = elem('ki');
+
+      gomb.hidden = true;
+      ki.hidden = true;
+      gomb.disabled = false;
+
+      // 1. Nincs telepítve: előbb az app kell.
+      if (!telepitve()) {
+        if (iOS) {
+          szoveg.textContent =
+            'Csak az alkalmazásból tudunk értesítést küldeni. Tedd ki a kezdőképernyőre: Megosztás → Főképernyőhöz adás.';
+        } else if (ajanlat) {
+          szoveg.textContent =
+            'Ha szeretnél értesítést kapni az új cikkekről, töltsd le az alkalmazást ezzel a gombbal.';
+          gombSzoveg.textContent = 'Letöltöm az appot';
+          gomb.hidden = false;
+        } else {
+          szoveg.textContent =
+            'Csak az alkalmazásból tudunk értesítést küldeni. Tedd ki a lapot a kezdőképernyőre a böngésző menüjéből.';
+        }
+        return;
+      }
+
+      // 2. Telepítve van, de korábban letiltottad.
+      if (Notification.permission === 'denied') {
+        szoveg.textContent =
+          'Az értesítéseket letiltottad. A telefon beállításaiban, az alkalmazásnál tudod visszakapcsolni.';
+        return;
+      }
+
+      // 3. Telepítve, és már fel van iratkozva.
+      if (Notification.permission === 'granted' && (await feliratkozas())) {
+        szoveg.textContent = 'Bekapcsolva. Szólunk, ha új cikk jelenik meg.';
+        ki.hidden = false;
+        return;
+      }
+
+      // 4. Telepítve, még nem kért értesítést.
+      szoveg.textContent = 'Szólunk, ha új cikk jelenik meg. Naponta legfeljebb néhányszor.';
+      gombSzoveg.textContent = 'Értesítést kérek';
+      gomb.hidden = false;
+    }
+
+    async function bekapcsol() {
+      const gomb = elem('gomb');
+      const szoveg = elem('szoveg');
+      gomb.disabled = true;
+
+      try {
+        const engedely = await Notification.requestPermission();
+        if (engedely !== 'granted') {
+          await rajzol();
+          return;
+        }
+
+        const reg = await navigator.serviceWorker.ready;
+        const feliratkozva =
+          (await reg.pushManager.getSubscription()) ??
+          (await reg.pushManager.subscribe({
+            // A böngésző megköveteli: minden jelzés után látszania kell valaminek.
+            userVisibleOnly: true,
+            applicationServerKey: kulcsBajtok(VAPID),
+          }));
+
+        const valasz = await fetch(KULDO + '/feliratkozas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(feliratkozva.toJSON()),
+        });
+        if (!valasz.ok) throw new Error('a küldő ' + valasz.status);
+      } catch (hiba) {
+        szoveg.textContent = 'Most nem sikerült bekapcsolni. Próbáld újra kicsit később.';
+        gomb.disabled = false;
+        return;
+      }
+
+      await rajzol();
+    }
+
+    async function kikapcsol() {
+      const reg = await navigator.serviceWorker.ready;
+      const feliratkozva = await reg.pushManager.getSubscription();
+      if (!feliratkozva) return rajzol();
+
+      const cim = feliratkozva.endpoint;
+      // Először a böngészőnél mondjuk le: ha a hálózat elhasal, akkor sem
+      // maradunk "bekapcsolva" állapotban úgy, hogy közben nem jön semmi.
+      await feliratkozva.unsubscribe();
+
+      try {
+        await fetch(KULDO + '/leiratkozas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: cim }),
+        });
+      } catch {
+        // A küldő a következő kiküldésnél úgyis kitakarítja: a megszűnt
+        // feliratkozásra 410-et kap, és törli.
+      }
+
+      await rajzol();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      ajanlat = e;
+      void rajzol();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      ajanlat = null;
+      void rajzol();
+    });
+
+    document.addEventListener('click', async (e) => {
+      const gomb = e.target.closest?.('[data-ert-gomb]');
+      const ki = e.target.closest?.('[data-ert-ki]');
+
+      if (gomb) {
+        if (!telepitve() && ajanlat) {
+          gomb.disabled = true;
+          ajanlat.prompt();
+          await ajanlat.userChoice;
+          ajanlat = null;
+          await rajzol();
+          return;
+        }
+        await bekapcsol();
+        return;
+      }
+
+      if (ki) await kikapcsol();
+    });
+
+    void rajzol();
+  })();
+</script>

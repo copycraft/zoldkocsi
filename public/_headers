@@ -64,3 +64,9 @@
   Cache-Control: public, max-age=600
 /rss.xml
   Cache-Control: public, max-age=600
+
+# Az értesítések forrása. A Cloudflare ezt is 4 óránál rövidebbre nem engedi
+# (lásd a sw.js-nél), ezért a lekérők cache-törő paramétert tesznek rá.
+/notifications.json
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Type: application/json; charset=utf-8

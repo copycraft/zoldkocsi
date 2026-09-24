@@ -1,0 +1,25 @@
+name = "zoldkocsi-ertesites"
+main = "src/index.ts"
+compatibility_date = "2026-09-24"
+
+# Tízpercenként megnézi, jelent-e meg új cikk. Sűrűbben nincs értelme: a
+# Cloudflare gyorsítótára és a saját buildelés együtt amúgy is ennyi
+# nagyságrendű késleltetést ad.
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zoldkocsi-ertesites"
+database_id = "6c0900ce-c4ab-4a2c-9213-ae5e50c331e5"
+
+[vars]
+# A nyilvános VAPID-kulcs szándékosan látszik: a böngésző is ezt kapja meg,
+# ez azonosítja a küldőt. A titkos párja secretként van eltéve
+# (npx wrangler secret put VAPID_PRIVATE_JWK).
+VAPID_PUBLIC = "BFuxXbq4g7hv-Iwk75Zm_frG0NtBh3N1f0E7fJPi58eON1dMAyVBHfG1UVYoqwHVi4PZHkDkIAJldddirN4P27A"
+VAPID_SUBJECT = "mailto:vastagkoppany@gmail.com"
+FORRAS = "https://zoldkocsi.hu"
+
+[observability]
+enabled = true

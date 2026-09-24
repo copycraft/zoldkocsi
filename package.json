@@ -11,7 +11,7 @@
     "deploy": "bash scripts/deploy.sh",
     "fonts": "node scripts/sync-fonts.mjs",
     "og": "node scripts/make-og.mjs",
-    "icons": "node scripts/make-maskable.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "screenshots": "node scripts/make-screenshots.mjs"
   },
   "dependencies": {

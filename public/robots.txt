@@ -19,6 +19,7 @@ Allow: /
 Disallow: /kereses/
 Disallow: /pagefind/
 Disallow: /offline/
+Disallow: /notifications.json
 
 # Cloudflare Content Signals: a keresőindexelés rendben, a modelltanítás nem.
 # (search=yes = a Google/Bing indexelhet; ai-train=no = tanításra nem.)

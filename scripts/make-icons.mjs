@@ -54,10 +54,56 @@ async function maskable(size) {
     .toBuffer();
 }
 
+/**
+ * Az ertesitesek jelvenye (badge).
+ *
+ * Az Android ezt teszi az allapotsorba, es NEM szinesen: a kepbol csak az
+ * alakot hasznalja. Ha szines ikont adunk, szurke folt lesz belole. Ezert
+ * keszul egy kulon valtozat: feher betuk atlatszo hatteren.
+ *
+ * A "ZK" a forrason vilagos (feher Z, lime K) a tintaszinu hatteren, tehat a
+ * vilagossag maga a maszk: abbol lesz az atlatszatlansag.
+ */
+async function badge(size) {
+  // Ugyanaz a tartalek, mint a maskable ikonnal: az Android a jelvenyt is
+  // levaghatja korre, es a "K" szara amugy a szelig erne.
+  const belso = Math.round(size * SCALE);
+  const eltolas = Math.round((size - belso) / 2);
+
+  const kicsi = await sharp(SRC).resize(belso, belso, { kernel: 'lanczos3' }).toBuffer();
+
+  const { data, info } = await sharp({
+    create: { width: size, height: size, channels: 4, background: INK },
+  })
+    .composite([{ input: kicsi, top: eltolas, left: eltolas }])
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  // Minden pixelbol feher lesz; az atlatszatlansagot a vilagossag adja.
+  const ki = Buffer.alloc(size * size * 4);
+  for (let i = 0, j = 0; i < data.length; i += info.channels, j += 4) {
+    const vilagossag = (data[i] + data[i + 1] + data[i + 2]) / 3;
+    ki[j] = 255;
+    ki[j + 1] = 255;
+    ki[j + 2] = 255;
+    // A tintaszinu hatter (~15) atlatszo, a betuk (~200+) teljesen lathatok.
+    ki[j + 3] = Math.max(0, Math.min(255, Math.round((vilagossag - 40) * 1.8)));
+  }
+
+  return sharp(ki, { raw: { width: size, height: size, channels: 4 } })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
 for (const size of [192, 512]) {
   const file = path.join(OUT, `icon-maskable-${size}.png`);
   await sharp(await maskable(size)).toFile(file);
   console.log(file);
 }
+
+const badgeFile = path.join(OUT, 'icon-badge.png');
+await sharp(await badge(96)).toFile(badgeFile);
+console.log(badgeFile);
 
 console.log('\nEllenorzes: https://maskable.app/editor — huzd ra a fajlt.');

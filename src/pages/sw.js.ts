@@ -178,6 +178,67 @@ self.addEventListener('fetch', (e) => {
 
   // Minden mas (rss.xml, sitemap): maradjon a bongeszo dolga.
 });
+
+/* ----------------------------------------------------------- ertesitesek */
+
+/**
+ * Megerkezett egy jelzes uj cikkrol.
+ *
+ * A kuldott uzenet URES: a szoveget innen kerjuk le. Igy a kuldo oldalon nem
+ * kell tartalmat titkositani, aminek minden hibaja nema lenne. Cserebe itt
+ * halozat kell — de ha eppen nincs, akkor a jelzes sem erkezett volna meg.
+ *
+ * A bongeszo MEGKOVETELI, hogy minden push utan lassuk is valamit. Ha a
+ * lekeres elhasal, ezert megy ki egy altalanos ertesites a semmi helyett.
+ */
+self.addEventListener('push', (e) => {
+  e.waitUntil(
+    (async () => {
+      let adat = null;
+      try {
+        const v = await fetch('/notifications.json?t=' + Date.now(), { cache: 'no-store' });
+        if (v.ok) adat = await v.json();
+      } catch {
+        /* marad az altalanos szoveg */
+      }
+
+      await self.registration.showNotification(adat?.cim ?? 'Új cikk a Zöldkocsin', {
+        body: adat?.felvezeto ?? 'Koppints az olvasáshoz.',
+        icon: '/icon-192.png',
+        badge: '/icon-badge.png',
+        image: adat?.kep,
+        lang: 'hu',
+        // Egy cikkhez egy ertesites: ha kettot kuldenenk, a masodik
+        // felulirja az elsot ahelyett, hogy gyulnenek a zarolasi kepernyon.
+        tag: 'zk-uj-cikk',
+        renotify: true,
+        data: { url: adat?.url ?? '/' },
+      });
+    })(),
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const cel = e.notification.data?.url ?? '/';
+
+  e.waitUntil(
+    (async () => {
+      // Ha a lap mar nyitva van valahol, azt hozzuk elo — ne nyiljon minden
+      // ertesitesre egy ujabb ablak.
+      const ablakok = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+
+      for (const ablak of ablakok) {
+        if (new URL(ablak.url).origin !== self.location.origin) continue;
+        await ablak.focus();
+        if ('navigate' in ablak) await ablak.navigate(cel);
+        return;
+      }
+
+      await self.clients.openWindow(cel);
+    })(),
+  );
+});
 `;
 
 export const GET: APIRoute = () =>

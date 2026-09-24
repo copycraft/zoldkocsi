@@ -1,0 +1,16 @@
+{
+  "name": "zoldkocsi-ertesites",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "semak": "wrangler d1 execute zoldkocsi-ertesites --remote --file=schema.sql",
+    "allapot": "wrangler tail"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260923.1",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.0.0"
+  }
+}
