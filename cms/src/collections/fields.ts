@@ -33,13 +33,21 @@ export const editorialFields: Field[] = [
   },
   {
     name: 'body',
+    // A típus marad `code`, mert az adatbázisban ugyanaz a szöveges oszlop —
+    // a megjelenítést viszont lecseréljük, lásd alább.
     type: 'code',
     required: true,
     label: 'Szöveg (Markdown)',
     admin: {
       language: 'markdown',
       description:
-        '## alcím · **vastag** · [link](https://) · > idézet · táblázatok · kép: ![alt](fajlnev.jpg "képaláírás") — a képet előbb töltsd fel a Képek közé, ide már csak a fájlneve kell. A stílust a téma adja, itt csak a tartalom van.',
+        '## alcím · **vastag** · [link](https://) · > idézet · táblázatok. A képaláírást a fájlnév után idézőjelben add meg. A stílust a téma adja, itt csak a tartalom van.',
+      components: {
+        // A gyári Monaco-szerkesztő helyett sima szövegmező, amibe képet lehet
+        // húzni vagy beilleszteni. Monacóba nem lehet fájlt ejteni, és
+        // cikkíráshoz a kódszínezés amúgy sem segít.
+        Field: '@/components/MarkdownEditor#MarkdownEditor',
+      },
     },
   },
   {

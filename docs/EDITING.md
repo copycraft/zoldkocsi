@@ -82,27 +82,36 @@ lesz — nem lesz belőle két főcím az oldalon.
 
 ## Kép a szövegbe
 
-Két lépés:
+**Húzd bele a képet a szövegmezőbe**, oda, ahová szeretnéd. Feltöltődik a Képek
+közé, és a hivatkozás a kurzor helyére kerül. Képernyőképnél gyorsabb a
+vágólap: **Ctrl+V** ugyanúgy működik, nem kell előbb fájlba mentened.
 
-1. **Töltsd fel a képet:** bal oldalt **Képek → Új létrehozása**. Adj neki
-   alt szöveget, és jegyezd meg a fájlnevét (a listában látszik).
-2. **Hivatkozz rá a szövegben**, elég a fájlnév:
+Beszúrás után az alt szöveg **ki van jelölve** — gépelj rá rögtön:
 
 ```markdown
-![Mi látszik a képen](kep.jpg "Ez lesz a képaláírás")
+![Mi látszik a képen](kep.jpg)
+```
+
+- A szögletes zárójelben az **alt szöveg**: mi látszik a képen. Ez kötelező,
+  képernyőolvasóknak és a Google-nek szól. Ne azt írd, hogy „kép”.
+- Ha **képaláírást** is szeretnél, írd a fájlnév után idézőjelbe. Ez jelenik
+  meg a kép alatt, olvasóknak:
+
+```markdown
+![Fiat Topolino a parkolóban](kep.jpg "Fotó: Stellantis Media")
 ```
 
 A build ebből lekerekített képet csinál, alatta a képaláírással, és
 automatikusan legyártja a kisebb változatokat is. A kép kattintásra
 kinagyítható.
 
-- A szögletes zárójelben az **alt szöveg**: mi látszik a képen. Ez kötelező,
-  képernyőolvasóknak és a Google-nek szól.
-- Az idézőjelben a **képaláírás**: ez jelenik meg a kép alatt, olvasóknak.
-  Elhagyható — akkor nem lesz felirat.
+> A kép a saját bekezdésében legyen, egyedül. Behúzásnál ezt a szerkesztő
+> magától megoldja: üres sort tesz elé-mögé. Kézzel írt hivatkozásnál neked
+> kell figyelned rá — ha szöveg is van vele egy sorban, a képaláírás és a
+> keretezés elmarad.
 
-> A kép a saját bekezdésében legyen, egyedül. Ha szöveg is van mellette
-> ugyanabban a sorban, a képaláírás nem jelenik meg.
+Fájlnévvel nem kell foglalkoznod: az ékezetet és a szóközt a rendszer
+lecseréli, és a végleges nevet írja be a szövegbe.
 
 ## Írás közben érdemes
 

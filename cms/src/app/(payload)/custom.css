@@ -1,0 +1,77 @@
+/* Az admin saját stílusai.
+ *
+ * FIGYELEM: ez a fájl korábban custom.scss volt, és SOHA nem importálta senki —
+ * a Zöldkocsi-palettából tehát semmi nem érvényesült. Ráadásul nincs `sass`
+ * telepítve, tehát importálva is elhasalt volna a build. Ezért sima CSS, és
+ * a layout.tsx most már be is húzza.
+ */
+
+/* Admin chrome nudged toward the Zoldkocsi palette (§4.11). */
+:root {
+  --theme-elevation-0: #0b1115;
+  --theme-elevation-50: #121a20;
+  --theme-elevation-100: #19232a;
+  --theme-success-500: #b8d94e;
+}
+
+/* A cikkszöveg szerkesztője (src/components/MarkdownEditor.tsx).
+   Sima szövegmező Monaco helyett, képbehúzással. */
+.zk-md__doboz {
+  position: relative;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* Behúzás közbeni jelzés: a keret zölddé válik, és felirat kerül rá. */
+.zk-md__doboz--huzas {
+  border-color: var(--theme-success-500);
+  box-shadow: 0 0 0 3px rgb(184 217 78 / 0.25);
+}
+
+.zk-md__mezo {
+  display: block;
+  width: 100%;
+  min-height: 32rem;
+  resize: vertical;
+  padding: 1rem 1.125rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--theme-input-bg);
+  color: var(--theme-elevation-800);
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.zk-md__mezo:focus {
+  outline: 0;
+}
+
+/* Az ejtés felirata a mező fölé ül, de nem fogja el az egeret:
+   különben a böngésző nem a szövegmezőre ejtene. */
+.zk-md__ejtes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: 4px;
+  background: rgb(11 17 21 / 0.72);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.zk-md__allapot {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--theme-elevation-600);
+}
+
+.zk-md__allapot--hiba {
+  color: var(--theme-error-500, #e5484d);
+}

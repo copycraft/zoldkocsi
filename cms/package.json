@@ -10,7 +10,8 @@
     "export": "tsx src/scripts/export-content.ts",
     "generate:types": "payload generate:types",
     "migrate": "payload migrate",
-    "import": "tsx src/scripts/import-content.ts"
+    "import": "tsx src/scripts/import-content.ts",
+    "generate:importmap": "payload generate:importmap"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.40.0",
