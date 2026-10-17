@@ -70,3 +70,8 @@
 /notifications.json
   Cache-Control: public, max-age=0, must-revalidate
   Content-Type: application/json; charset=utf-8
+
+# Videók. A fájlnév nem tartalmaz hasht, ezért nem "örökre" cache-eljük:
+# ha ugyanazon a néven cserélsz videót, egy hét alatt mindenhol lecserélődik.
+/video/*
+  Cache-Control: public, max-age=604800

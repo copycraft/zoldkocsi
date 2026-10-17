@@ -16,12 +16,25 @@
  */
 const UPLOADS = '../../assets/uploads/';
 
+/**
+ * A videok NEM ide kerulnek.
+ *
+ * Az astro:assets kepeket dolgoz fel: atmeretezi, AVIF-ra valtja, hasht tesz a
+ * nevebe. Egy videoval ezt nem tudja kezdeni, es nem is kell — a videot
+ * valtozatlanul kell kiszolgalni. Ezert a public/video/ alatt el, ahonnan a
+ * build szo szerint masolja at, es abszolut utvonallal hivatkozunk ra.
+ */
+const VIDEOK = '/video/';
+
+const KEP = /\.(jpe?g|png|webp|avif|gif|svg)$/i;
+const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+
 /** Csak a csupasz fajlnevet egesziti ki: nem URL-t, nem utvonalat, nem data-t. */
 function isBareFilename(url) {
   if (!url) return false;
   if (url.includes('/')) return false;
   if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return false; // http:, data:, mailto:
-  return /\.(jpe?g|png|webp|avif|gif|svg)$/i.test(url);
+  return KEP.test(url) || VIDEO.test(url);
 }
 
 export default function remarkUploads() {
@@ -32,7 +45,7 @@ function walk(node) {
   if (!node || typeof node !== 'object') return;
 
   if (node.type === 'image' && isBareFilename(node.url)) {
-    node.url = UPLOADS + node.url;
+    node.url = (VIDEO.test(node.url) ? VIDEOK : UPLOADS) + node.url;
   }
 
   if (Array.isArray(node.children)) {

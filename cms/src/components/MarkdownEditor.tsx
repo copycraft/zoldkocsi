@@ -31,6 +31,16 @@ type Props = {
 
 /** Ez kerül az alt szöveg helyére, és rögtön ki is jelöljük, hogy felülírható legyen. */
 const ALT_HELYORZO = 'Mi látszik a képen';
+const ALT_HELYORZO_VIDEO = 'Mi látszik a videón';
+
+/**
+ * A Cloudflare Pages egyetlen fájlra 25 MiB-ot enged, és ennél nagyobb videó
+ * nem tudna kikerülni az oldalra. Jobb itt megállni, mint a feltöltés után
+ * a deploynál — ott már csak egy hibaüzenet lenne, videó nélkül.
+ */
+const VIDEO_MAX = 24 * 1024 * 1024;
+
+const videoE = (f: File) => f.type.startsWith('video/');
 
 type Allapot =
   | { fajta: 'nyugalom' }
@@ -44,17 +54,26 @@ type Allapot =
  * visszakapott nevet használjuk, nem azt, amit a böngésző adott.
  */
 async function feltolt(fajl: File): Promise<string> {
+  if (videoE(fajl) && fajl.size > VIDEO_MAX) {
+    const meret = Math.round((fajl.size / 1024 / 1024) * 10) / 10;
+    throw new Error(
+      `ez a videó ${meret} MB, a határ 24 MB. A Cloudflare egyetlen fájlra ` +
+        '25 MiB-ot enged. Vágd rövidebbre, vagy tömörítsd kisebbre.',
+    );
+  }
+
   const urlap = new FormData();
   urlap.append('file', fajl);
 
-  // Az alt kötelező a Képek közt. Itt a fájlnév megy be címkének: a cikkben
-  // megjelenő alt szöveget a Markdownban írja a szerkesztő, ez csak a
-  // képtárban azonosít.
+  // Az alt kötelező. Itt a fájlnév megy be címkének: a cikkben megjelenő alt
+  // szöveget a Markdownban írja a szerkesztő, ez csak a tárban azonosít.
   const pont = fajl.name.lastIndexOf('.');
-  const cimke = (pont > 0 ? fajl.name.slice(0, pont) : fajl.name).trim() || 'kép';
+  const cimke = (pont > 0 ? fajl.name.slice(0, pont) : fajl.name).trim() || 'fájl';
   urlap.append('_payload', JSON.stringify({ alt: cimke }));
 
-  const valasz = await fetch('/api/media', {
+  // A videó külön gyűjteménybe megy: a public/video alá, ahonnan a build
+  // változatlanul másolja át. A képeket ezzel szemben az Astro dolgozza fel.
+  const valasz = await fetch(videoE(fajl) ? '/api/videok' : '/api/media', {
     method: 'POST',
     body: urlap,
     credentials: 'include',
@@ -117,7 +136,8 @@ export const MarkdownEditor: React.FC<Props> = ({ path, field, readOnly }) => {
       try {
         for (let i = 0; i < fajlok.length; i++) {
           const nev = await feltolt(fajlok[i]);
-          sorok.push('![' + ALT_HELYORZO + '](' + nev + ')');
+          const helyorzo = videoE(fajlok[i]) ? ALT_HELYORZO_VIDEO : ALT_HELYORZO;
+          sorok.push('![' + helyorzo + '](' + nev + ')');
           setAllapot({ fajta: 'feltoltes', kesz: i + 1, osszes: fajlok.length });
         }
       } catch (hiba) {
@@ -137,19 +157,25 @@ export const MarkdownEditor: React.FC<Props> = ({ path, field, readOnly }) => {
 
       // Az első kép alt szövegét kijelöljük: aki ír, annak elég gépelnie,
       // hogy a helyőrző helyére kerüljön a valódi leírás.
+      // Az ELSŐ fájl helyőrzőjét jelöljük ki, tehát annak a hosszával kell
+      // számolni — videónál ez más, mint képnél.
+      const elsoHelyorzo = videoE(fajlok[0]) ? ALT_HELYORZO_VIDEO : ALT_HELYORZO;
       const altKezdet = kezdet + elol.length + 2; // a "![" után
+
       requestAnimationFrame(() => {
         const t = ref.current;
         if (!t) return;
         t.focus();
-        t.setSelectionRange(altKezdet, altKezdet + ALT_HELYORZO.length);
+        t.setSelectionRange(altKezdet, altKezdet + elsoHelyorzo.length);
       });
     },
     [szoveg, setValue, readOnly],
   );
 
   const kepekAt = (lista: FileList | null | undefined) =>
-    Array.from(lista ?? []).filter((f) => f.type.startsWith('image/'));
+    Array.from(lista ?? []).filter(
+      (f) => f.type.startsWith('image/') || f.type.startsWith('video/'),
+    );
 
   return (
     <div className="field-type zk-md">
@@ -215,8 +241,9 @@ export const MarkdownEditor: React.FC<Props> = ({ path, field, readOnly }) => {
       )}
 
       <p className="field-description">
-        Húzz ide egy képet, vagy illeszd be a vágólapról — feltöltöm, és beszúrom a
-        kurzor helyére. {field?.admin?.description}
+        Húzz ide képet vagy videót, vagy illeszd be a vágólapról — feltöltöm, és
+        beszúrom a kurzor helyére. Videó legfeljebb 24 MB lehet.{' '}
+        {field?.admin?.description}
       </p>
     </div>
   );

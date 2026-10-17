@@ -34,6 +34,51 @@ function walk(node) {
   }
 }
 
+/** A Markdown kepszintaxisaval videot is be lehet szurni; ezekbol lejatszo lesz. */
+const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+
+const MIME = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+
+/**
+ * Videobol lejatszo.
+ *
+ * A Markdownban nincs video-szintaxis, ezert a kepeset hasznaljuk:
+ * ![Mi latszik](film.mp4 "Felirat"). A szerkesztonek igy nem kell uj jelolest
+ * megtanulnia, es ugyanugy be lehet huzni a szerkesztobe, mint egy kepet.
+ *
+ * preload="metadata": a lejatszo ne toltse le az egesz filmet elore, de az
+ * elso kockat mutassa meg — kulonben fekete teglalap allna a cikkben.
+ */
+function toVideo(img) {
+  const src = img.properties?.src ?? '';
+  const kiterjesztes = src.split('.').pop()?.toLowerCase() ?? '';
+
+  return {
+    type: 'element',
+    tagName: 'video',
+    properties: {
+      controls: true,
+      preload: 'metadata',
+      // iPhone-on enelkul a video teljes kepernyore ugrik inditaskor.
+      playsinline: true,
+      // A kep alt szovege a lejatszo cimkeje lesz.
+      'aria-label': img.properties?.alt || undefined,
+    },
+    children: [
+      {
+        type: 'element',
+        tagName: 'source',
+        properties: { src, type: MIME[kiterjesztes] ?? undefined },
+        children: [],
+      },
+      {
+        type: 'text',
+        value: 'A böngésződ nem tudja lejátszani ezt a videót.',
+      },
+    ],
+  };
+}
+
 function toFigure(img) {
   const caption = img.properties?.title;
 
@@ -41,14 +86,19 @@ function toFigure(img) {
   // ugyanaz a szöveg kétszer csak zavaró.
   if (caption) delete img.properties.title;
 
+  const video = VIDEO.test(img.properties?.src ?? '');
+
   // A kep sajat burkot kap: erre ul ra a nagyito jelzes, hogy a figcaption
-  // magassaga ne tolja el.
-  const frame = {
-    type: 'element',
-    tagName: 'span',
-    properties: { className: ['zoomable'] },
-    children: [img],
-  };
+  // magassaga ne tolja el. Videonal nincs ilyen: a lejatszot nem nagyitjuk
+  // ki lightboxban, mert ott sajat vezerloi vannak.
+  const frame = video
+    ? toVideo(img)
+    : {
+        type: 'element',
+        tagName: 'span',
+        properties: { className: ['zoomable'] },
+        children: [img],
+      };
 
   return {
     type: 'element',

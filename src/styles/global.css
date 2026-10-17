@@ -355,11 +355,20 @@
   }
   /* MINDEN cikkbeli kep egyforman nez ki, fuggetlenul attol, hogy a
      Markdownban bekezdesbe vagy (elgepeles miatt) cimsorba kerult. */
-  & img {
+  & img,
+  & video {
     display: block;
     width: 100%;
     border-radius: var(--radius-lg);
     background: var(--color-surface-2);
+  }
+
+  /* A videó ne nőjön a képernyő fölé: egy álló telefonos felvétel különben
+     több képernyőnyi magas lenne, és a cikk olvasása megszakadna. */
+  & video {
+    max-height: 80dvh;
+    /* object-fit nélkül a lejátszó torzítana, ha a max-height belevág. */
+    object-fit: contain;
   }
 
   /* A nagyithatosag latszodjon is: telefonon nincs egerkurzor, amibol

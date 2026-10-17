@@ -95,7 +95,13 @@ export const MediaMarkdown: React.FC = () => {
   // Az alt a cikkben megjelenő leírás. Ha üres, marad egy helyőrző, hogy a
   // szerkesztő lássa: ezt ki kell töltenie — üres alt szöveggel nem szabad
   // képet kitenni.
-  const altSzoveg = altVed((alt ?? '').trim() || 'Mi látszik a képen');
+  // Videónál ugyanaz a Markdown-jelölés, csak a kiterjesztés más — a lap
+  // abból tudja, hogy lejátszót kell belőle csinálnia, nem képet.
+  const video = /\.(mp4|webm|mov|m4v)$/i.test(filename);
+
+  const altSzoveg = altVed(
+    (alt ?? '').trim() || (video ? 'Mi látszik a videón' : 'Mi látszik a képen'),
+  );
   const alap = '![' + altSzoveg + '](' + filename + ')';
   const forras = credit?.trim();
   const forrassal = forras
@@ -106,8 +112,8 @@ export const MediaMarkdown: React.FC = () => {
     <div className="field-type zk-mdlink">
       <label className="field-label">Beillesztés cikkbe</label>
 
-      <Sor cimke="Kép" szoveg={alap} />
-      {forrassal && <Sor cimke="Képaláírással" szoveg={forrassal} />}
+      <Sor cimke={video ? 'Videó' : 'Kép'} szoveg={alap} />
+      {forrassal && <Sor cimke="Felirattal" szoveg={forrassal} />}
 
       <p className="field-description">
         Másold be a cikk szövegébe, külön sorba. Új képnél egyszerűbb, ha a fájlt

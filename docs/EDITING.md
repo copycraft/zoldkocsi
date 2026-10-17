@@ -113,9 +113,30 @@ kinagyítható.
 Fájlnévvel nem kell foglalkoznod: az ékezetet és a szóközt a rendszer
 lecseréli, és a végleges nevet írja be a szövegbe.
 
+### Videó
+
+Ugyanúgy megy, mint a kép: **húzd bele a szövegbe**. A lap lejátszót csinál
+belőle, kezelőgombokkal, és a felirat ugyanoda kerül, mint a képaláírás.
+
+```markdown
+![Mi látszik a videón](film.mp4 "Videó: Zöldkocsi")
+```
+
+Két dolgot tarts észben:
+
+- **Legfeljebb 24 MB.** A Cloudflare egyetlen fájlra 25 MiB-ot enged — ennél
+  nagyobbat nem tudna kiszolgálni. A szerkesztő ezért már a feltöltésnél szól,
+  nem a megjelenítésnél.
+- **mp4 vagy webm.** A telefonok ezeket játsszák le mindenhol. A `.mov`
+  (iPhone-felvétel) feltölthető, de asztali gépen nem mindenki látja —
+  érdemesebb előtte mp4-re konvertálni.
+
+A videó nem kap automatikus borítóképet: a lejátszó az első kockát mutatja.
+Ha fontos, mivel kezdődik, vágd úgy, hogy az első pillanat is mutasson valamit.
+
 ### Korábban feltöltött kép újra
 
-Nyisd meg a **Képek** közt, és a kép adatlapján ott a kész hivatkozás
+Nyisd meg a **Képek** (vagy **Videók**) közt, és a kép adatlapján ott a kész hivatkozás
 **Másolás** gombbal. Ha a *Fotó forrása* ki van töltve, egy második változat
 is megjelenik, amiben abból képaláírás lesz.
 

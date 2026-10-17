@@ -7,6 +7,7 @@ import { hu } from '@payloadcms/translations/languages/hu';
 
 import { Users } from './collections/Users';
 import { Media } from './collections/Media';
+import { Videok } from './collections/Videok';
 import { Tests } from './collections/Tests';
 import { Articles } from './collections/Articles';
 
@@ -31,7 +32,7 @@ export default buildConfig({
     },
   },
 
-  collections: [Tests, Articles, Media, Users],
+  collections: [Tests, Articles, Media, Videok, Users],
 
   // Required by Payload, but no collection uses a richText field:
   // article bodies are Markdown in a code field, so the content stays portable.
