@@ -1,25 +1,57 @@
 #!/usr/bin/env bash
-# Build on the Szeged box, ship the static output to Cloudflare Pages.
+# Publikálás Threedify-ra.
 #
 #   ./scripts/deploy.sh
 #
-# Invoked automatically after a publish (DEPLOY_COMMAND), or by hand.
+# A Cloudflare Pages korában ez a szkript FELTÖLTÖTTE a kész HTML-t. A
+# Threedify másképp működik: a git a deploy. Ami a főágra felkerül, azt a
+# szerver egy percen belül észreveszi és újraépíti magának.
+#
+# Akkor minek épít ez a szkript is?
+#
+# Védőkapunak. Egyszer már kiment egy összeomlott build után egy üres oldal
+# (az npm nem mindig ad hibakódot, ha az astro elszáll). Itt derüljön ki, a
+# saját gépen, ne a szerveren — mert ha a hibás állapot egyszer felkerül a
+# gitre, a Threedify engedelmesen ki is teszi.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "▸ build"
+AG=$(git rev-parse --abbrev-ref HEAD)
+
+echo "▸ próbaépítés (ellenőrzésnek; a szerver újra fogja építeni)"
+# A régi dist takarítása: különben egy félbeszakadt build után a korábbi
+# fájlok bennmaradnának, és úgy tűnne, mintha sikerült volna.
+rm -rf dist
 npm run build
 
-FILES=$(find dist -type f | wc -l)
-echo "▸ $FILES fájl a dist/-ben"
-# Pages refuses a deployment over 20 000 files. Every image variant is one file,
-# so this is the number to watch as the archive grows (then move images to R2).
-if [ "$FILES" -gt 19000 ]; then
-  echo "⚠  közel a 20 000 fájlos Pages limithez — ideje R2-re tenni a képeket"
+if [ ! -f dist/index.html ]; then
+  echo "✗ A build nem készült el: nincs dist/index.html."
+  echo "  NEM töltök fel semmit — az éles oldal érintetlen marad."
+  exit 1
 fi
 
-echo "▸ deploy"
-npx wrangler pages deploy ./dist --project-name=zoldkocsi --commit-dirty=true
+MERET=$(wc -c < dist/index.html)
+if [ "$MERET" -lt 1000 ]; then
+  echo "✗ A főoldal gyanúsan kicsi ($MERET bájt) — valószínűleg csonka."
+  echo "  NEM töltök fel semmit — az éles oldal érintetlen marad."
+  exit 1
+fi
+echo "  rendben (főoldal: $MERET bájt)"
 
-echo "✓ kész"
+if [ -z "$(git status --porcelain)" ]; then
+  echo "▸ nincs változás — nincs mit publikálni"
+  exit 0
+fi
+
+echo "▸ ami felkerül:"
+git status --porcelain | sed 's/^/    /'
+
+git add -A
+git commit -q -m "tartalom: $(date '+%Y-%m-%d %H:%M')"
+git push -q origin "$AG"
+
+echo
+echo "✓ feltöltve a(z) $AG ágra."
+echo "  A Threedify egy percen belül újraépíti. A haladás itt látszik:"
+echo "  http://192.168.2.10:8000/resources"

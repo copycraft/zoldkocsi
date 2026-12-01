@@ -3,14 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "semak": "wrangler d1 execute zoldkocsi-ertesites --remote --file=schema.sql",
-    "allapot": "wrangler tail"
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "cf:deploy": "wrangler deploy",
+    "cf:allapot": "wrangler tail"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260923.1",
     "typescript": "^5.7.0",
     "wrangler": "^4.0.0"
+  },
+  "main": "src/server.mjs",
+  "engines": {
+    "node": ">=22"
   }
 }

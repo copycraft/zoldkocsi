@@ -2,13 +2,16 @@
 rem ---------------------------------------------------------------------------
 rem  Kiteszi az oldalt a netre. Harom lepes:
 rem    1. az adatbazisbol markdown fajlok lesznek
-rem    2. azokbol felepul a kesz HTML
-rem    3. a HTML felmegy a Cloudflare-re
+rem    2. probabol felepul a kesz HTML (ellenorzesnek)
+rem    3. a valtozas felkerul a gitre
 rem
-rem  A kanonikus linkek, a sitemap es a JSON-LD az astro.config.mjs-ben beallitott
-rem  cimbol keszulnek: https://zoldkocsi.hu. Itt NEM irjuk felul, mert akkor a
-rem  sajat domainen is a pages.dev-re mutatnanak a linkek, es a Google azt
-rem  tekintene az igazi valtozatnak.
+rem  A Cloudflare Pages koraban a 3. lepes feltoltes volt. A Threedify maskepp
+rem  mukodik: a GIT A DEPLOY. Ami a foagra felkerul, azt a szerver egy percen
+rem  belul eszreveszi es ujraepiti maganak - innen nem kell semmit feltolteni.
+rem
+rem  A 2. lepes megis megmaradt, vedokapunak: ha a build itt elszall, ide sem
+rem  kerul fel semmi. Egyszer mar kiment egy ures oldal egy osszeomlott build
+rem  utan, es a Threedify ugyanolyan engedelmesen kitenne.
 rem ---------------------------------------------------------------------------
 title Zoldkocsi - kuldes
 set "PROJ=C:\Users\vasta\Documents\PROJECTS\zoldkocsi"
@@ -29,16 +32,12 @@ if errorlevel 1 (popd & goto fail)
 popd
 
 echo.
-echo   2/3  oldal epitese
-rem A regi dist takaritasa: kulonben egy felbeszakadt build utan a korabbi
-rem fajlok bennmaradnanak, es ugy tunne, mintha sikerult volna.
+echo   2/3  probaepites (ellenorzesnek)
 if exist "%PROJ%\dist" rmdir /s /q "%PROJ%\dist"
 call npm run build
 if errorlevel 1 goto fail
 
-rem VEDOKAPU. Az npm nem mindig ad hibakodot, ha az astro build osszeomlik
-rem (volt ra pelda: a build elszallt, megis 0-val tert vissza, es egy ures
-rem oldal ment ki elesbe). Ezert a kimenetet magat ellenorizzuk.
+rem VEDOKAPU. Az npm nem mindig ad hibakodot, ha az astro build osszeomlik.
 if not exist "%PROJ%\dist\index.html" (
   echo.
   echo   [HIBA] A build nem keszult el: nincs dist\index.html.
@@ -56,17 +55,39 @@ if %SIZE% lss 1000 (
 echo        rendben ^(fooldal: %SIZE% bajt^)
 
 echo.
-echo   3/3  feltoltes a Cloudflare-re
-call npx wrangler pages deploy dist --project-name=zoldkocsi --branch=main --commit-dirty=true
+echo   3/3  feltoltes a gitre
+git add -A
+git diff --cached --quiet && (echo        nincs valtozas - nincs mit publikalni & goto kesz)
+git commit -q -m "tartalom"
 if errorlevel 1 goto fail
+git push -q origin main
+if errorlevel 1 goto gitfail
 
+:kesz
 echo.
 echo   ============================================
-echo     KESZ.  https://zoldkocsi.hu
+echo     KESZ.  A szerver egy percen belul frissit.
 echo   ============================================
+echo.
+echo   A haladas itt latszik:
+echo       http://192.168.2.10:8000/resources
 echo.
 pause
 exit /b 0
+
+:gitfail
+echo.
+echo   ============================================
+echo     HIBA - a feltoltes nem tortent meg.
+echo   ============================================
+echo.
+echo   A git nem tudott felpusholni. Leggyakoribb okok:
+echo     - nincs halozat, vagy a GitHub nem elerheto
+echo     - a bejelentkezes lejart ^(futtasd: git push^ es add meg ujra^)
+echo     - valaki mas is modositotta kozben a foagot ^(git pull^)
+echo.
+pause
+exit /b 1
 
 :fail
 echo.
@@ -75,8 +96,6 @@ echo     HIBA - a feltoltes nem tortent meg.
 echo   ============================================
 echo.
 echo   A fenti uzenet mondja meg, mi akadt el.
-echo   Ha "not authenticated" all benne, futtasd egyszer:
-echo       npx wrangler login
 echo.
 pause
 exit /b 1

@@ -17,10 +17,16 @@ Szeged, otthoni gép (privát, nyitott port nélkül)          Nyilvános
 │      + Postgres   (Cloudflare Tunnel)        │
 │      + originál fotók                        │
 │                                              │
-│  publikálás → Markdown fájl → astro build    │
-│                  ↓ sharp: AVIF/WebP          │
-│               dist/  ───────────────────────────▶  Cloudflare Pages
-└──────────────────────────────────────────────┘         zoldkocsi.hu
+│  publikálás → Markdown fájl → git push        │
+└──────────────────────────────┬───────────────┘
+                               │
+                    Threadripper (Proxmox, Threedify)
+                    ┌──────────┴────────────────────┐
+                    │  git-ből épít: astro build     │
+                    │       ↓ sharp: AVIF/WebP       │
+                    │  dist/ → saját kiszolgáló  ──────▶  zoldkocsi.hu
+                    │  értesítésküldő (push/)        │   (Cloudflare Tunnel)
+                    └────────────────────────────────┘
 ```
 
 | Rész | Mi ez | Hol fut |
@@ -29,7 +35,9 @@ Szeged, otthoni gép (privát, nyitott port nélkül)          Nyilvános
 | `src/content/` | A cikkek Markdownban — ezt írja a CMS | verziózva gitben |
 | `cms/` | Payload 3 szerkesztőfelület | a szegedi gépen |
 | `infra/` | Docker Compose, tunnel, mentés | a szegedi gépen |
-| `dist/` | A kész statikus oldal | Cloudflare Pages |
+| `server/` | A kész oldal kiszolgálója (`_headers`-rel együtt) | Threedify-konténer |
+| `push/` | Az értesítésküldő | Threedify-konténer |
+| `dist/` | A kész statikus oldal | a szerver építi, nem töltjük fel |
 
 Miért így: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -83,10 +91,46 @@ npm run dev            # http://localhost:3001/admin
 | Mit akarsz | Mit futtass |
 | --- | --- |
 | Cikket írni | `admin.zoldkocsi.hu` → Tartalom → Cikkek |
-| Kézzel kirakni az oldalt | `npm run deploy` |
+| Kézzel kirakni az oldalt | `npm run deploy` (próbaépítés, majd `git push`) |
+| Megnézni, hogy épül-e | http://192.168.2.10:8000/resources |
+| Helyben kipróbálni, ahogy a szerver futtatja | `npm run build && npm start` |
 | Mindent újraexportálni a DB-ből | `cd cms && npm run export` |
 | Fontokat frissíteni csomagfrissítés után | `npm run fonts` |
 | Adatbázist menteni | `infra/backup.sh` |
+
+---
+
+## Hogyan kerül ki (Threedify)
+
+**A git a deploy.** Ami a `main` ágra felkerül, azt a Threedify egy percen
+belül észreveszi, és a saját konténerében újraépíti. Nincs feltöltés, nincs
+deploy-parancs — a `wrangler` ehhez már nem kell.
+
+Két külön app épül ugyanebből a repóból:
+
+| App | Mit telepíts a Threedify Deploy mezőjébe | Mi lesz belőle |
+| --- | --- | --- |
+| a lap | `https://github.com/copycraft/zoldkocsi` | `npm run build`, majd `npm start` |
+| értesítésküldő | `…/zoldkocsi/tree/main/push` | `npm start` |
+
+**Az értesítésküldőnek tartós tároló kell** (Persistent Storage, `/data`).
+A konténer fájlrendszere minden újratelepítéskor elvész, a feliratkozásoknak
+viszont túl kell élniük. A szükséges beállítások nevei a `push/.env.example`
+fájlban vannak — a titkos VAPID-kulcsot a Threedify felületén kell megadni.
+
+### Miért van saját kiszolgáló a `server/` alatt
+
+A gyorsítótár-szabályokat eddig a `public/_headers` adta, de azt csak a
+Cloudflare Pages értelmezi. Egy sima statikus kiszolgáló figyelmen kívül
+hagyná, és minden visszatérő olvasó újratöltené a betűtípust és a CSS-t.
+
+Ezért a `server/index.mjs` **ugyanazt a `_headers` fájlt olvassa** — egy
+forrás marad, nem kettő, ami előbb-utóbb elcsúszna. Mellé tud részleges
+kérést is kiszolgálni, ami nélkül a cikkekbe tett videókban nem lehetne
+előre-hátra tekerni.
+
+Egy dolog ezzel **jobb** lett: a Pages a `sw.js`-re hiába kérte a
+`max-age=0`-t, mindig 4 órára írta át. Itt tényleg annyi, amennyit kérünk.
 
 ---
 
