@@ -1,7 +1,7 @@
 /**
- * Értesítésküldő — Node-változat, a Threedify konténeréhez.
+ * Értesítés új cikkről.
  *
- * Ez a Cloudflare Worker (src/index.ts) átírása. Amit cserélni kellett:
+ * Ez a Cloudflare Worker (push/src/index.ts) átírása. Amit cserélni kellett:
  *
  *   D1            -> node:sqlite (beépített, nincs külső csomag)
  *   Cron Trigger  -> saját időzítő a folyamaton belül
@@ -12,17 +12,14 @@
  * amit a legkockázatosabb lenne újraírni: hibás aláírásra a push-szolgáltatók
  * némán 401-et adnak, és az értesítés egyszerűen nem érkezik meg.
  *
- * Függőség nincs.
+ * Ugyanabban a folyamatban fut, mint a lap kiszolgálása. Ezért nincs CORS:
+ * a böngésző ugyanarról a címről kéri, ahonnan a cikket is olvassa.
  */
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
-
-const FORRAS = process.env.FORRAS ?? 'https://zoldkocsi.hu';
+const FORRAS = process.env.FORRAS ?? process.env.SITE_URL ?? 'https://zoldkocsi.hu';
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC ?? '';
 const VAPID_PRIVATE_JWK = process.env.VAPID_PRIVATE_JWK ?? '';
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT ?? 'mailto:info@zoldkocsi.hu';
@@ -186,40 +183,11 @@ async function ellenoriz() {
   return 'új cikk, ' + kuldve + ' értesítés ment ki, ' + torolve + ' halott feliratkozás törölve';
 }
 
-/* ----------------------------------------------------------------- HTTP */
+/* ------------------------------------------------------------- útvonalak */
 
-/**
- * Honnan fogadunk el feliratkozást.
- *
- * A FORRAS mellé azért kell a lista, mert a lap több néven is elérhető lehet
- * (pl. zoldkocsi.hu és zoldkocsi.pages.dev az átállás alatt). Ha a böngésző
- * olyan névről nyitja meg, ami nincs itt, a feliratkozás CORS-on bukik el —
- * hibaüzenet nélkül, csak nem történik semmi.
- */
-const ENGEDETT = [
-  FORRAS,
-  ...(process.env.ENGEDETT_EREDET ?? '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean),
-  'http://localhost:4173',
-  'http://localhost:3100',
-  'http://localhost:4321',
-];
-
-function kors(kero) {
-  const eredet = kero.headers.origin ?? '';
-  return {
-    'Access-Control-Allow-Origin': ENGEDETT.includes(eredet) ? eredet : FORRAS,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Max-Age': '86400',
-  };
-}
-
-const valaszol = (kero, valasz, test, statusz = 200) =>
+const valaszol = (valasz, test, statusz = 200) =>
   valasz
-    .writeHead(statusz, { 'Content-Type': 'application/json; charset=utf-8', ...kors(kero) })
+    .writeHead(statusz, { 'Content-Type': 'application/json; charset=utf-8' })
     .end(JSON.stringify(test));
 
 const testOlvas = (kero) =>
@@ -238,15 +206,19 @@ const testOlvas = (kero) =>
     });
   });
 
-const szerver = http.createServer(async (kero, valasz) => {
-  const url = new URL(kero.url, 'http://x');
+/**
+ * Elkapja a sajátjait, és igazat ad vissza, ha ő válaszolt.
+ *
+ * Minden más kérés a statikus kiszolgálóra megy tovább.
+ */
+export async function kezel(kero, valasz) {
+  const utvonal = new URL(kero.url, 'http://x').pathname;
 
-  if (kero.method === 'OPTIONS') return valasz.writeHead(204, kors(kero)).end();
-
-  if (url.pathname === '/feliratkozas' && kero.method === 'POST') {
+  if (utvonal === '/feliratkozas' && kero.method === 'POST') {
     const adat = await testOlvas(kero);
     if (!adat?.endpoint || !adat.keys?.p256dh || !adat.keys?.auth) {
-      return valaszol(kero, valasz, { hiba: 'hiányos feliratkozás' }, 400);
+      valaszol(valasz, { hiba: 'hiányos feliratkozás' }, 400);
+      return true;
     }
 
     db.prepare(
@@ -254,42 +226,30 @@ const szerver = http.createServer(async (kero, valasz) => {
         'ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth',
     ).run(adat.endpoint, adat.keys.p256dh, adat.keys.auth);
 
-    return valaszol(kero, valasz, { rendben: true });
+    valaszol(valasz, { rendben: true });
+    return true;
   }
 
-  if (url.pathname === '/leiratkozas' && kero.method === 'POST') {
+  if (utvonal === '/leiratkozas' && kero.method === 'POST') {
     const adat = await testOlvas(kero);
-    if (!adat?.endpoint) return valaszol(kero, valasz, { hiba: 'hiányzó endpoint' }, 400);
+    if (!adat?.endpoint) {
+      valaszol(valasz, { hiba: 'hiányzó endpoint' }, 400);
+      return true;
+    }
 
     db.prepare('DELETE FROM feliratkozok WHERE endpoint = ?').run(adat.endpoint);
-    return valaszol(kero, valasz, { rendben: true });
+    valaszol(valasz, { rendben: true });
+    return true;
   }
 
-  if (url.pathname === '/allapot') {
+  if (utvonal === '/ertesites/allapot') {
     const n = db.prepare('SELECT COUNT(*) AS n FROM feliratkozok').get().n;
-    return valaszol(kero, valasz, { feliratkozok: n, utolso: allapotOlvas('utolso_url') });
+    valaszol(valasz, { feliratkozok: n, utolso: allapotOlvas('utolso_url') });
+    return true;
   }
 
-  // A Threedify és az Uptime Kuma ezt kérdezi, hogy él-e a konténer.
-  if (url.pathname === '/' || url.pathname === '/health') {
-    return valaszol(kero, valasz, { rendben: true, szolgaltatas: 'zoldkocsi-ertesites' });
-  }
-
-  return valaszol(kero, valasz, { hiba: 'ismeretlen útvonal' }, 404);
-});
-
-/* --------------------------------------------------------------- indulás */
-
-if (!VAPID_PRIVATE_JWK || !VAPID_PUBLIC) {
-  console.error('[ertesites] HIÁNYZIK a VAPID_PRIVATE_JWK vagy a VAPID_PUBLIC.');
-  console.error('[ertesites] Lásd .env.example — enélkül egyetlen értesítés sem megy ki.');
+  return false;
 }
-
-szerver.listen(PORT, HOST, () => {
-  console.log('[ertesites] figyel: http://' + HOST + ':' + PORT);
-  console.log('[ertesites] adatbázis: ' + path.join(ADAT_MAPPA, 'ertesites.sqlite'));
-  console.log('[ertesites] forrás: ' + FORRAS + ', ellenőrzés ' + ELLENORZES_PERC + ' percenként');
-});
 
 /**
  * A Cron Trigger helyett saját időzítő.
@@ -298,17 +258,26 @@ szerver.listen(PORT, HOST, () => {
  * igényelne a felületen. Ez így magától működik, amint a konténer elindul —
  * eggyel kevesebb dolog, amit el lehet felejteni.
  */
-async function kor() {
-  try {
-    console.log('[ertesites] ' + (await ellenoriz()));
-  } catch (hiba) {
-    console.error('[ertesites] hiba az ellenőrzésnél: ' + hiba.message);
+export function inditIdozito() {
+  if (!VAPID_PRIVATE_JWK || !VAPID_PUBLIC) {
+    console.warn('[ertesites] nincs VAPID kulcs — az értesítés ki van kapcsolva');
+    console.warn('[ertesites] lásd .env.example; a lap enélkül is teljesen működik');
+    return;
   }
-}
 
-setTimeout(kor, 10_000); // az induláskor egyszer, miután a hálózat felállt
-setInterval(kor, ELLENORZES_PERC * 60_000);
+  const kor = async () => {
+    try {
+      console.log('[ertesites] ' + (await ellenoriz()));
+    } catch (hiba) {
+      console.error('[ertesites] hiba az ellenőrzésnél: ' + hiba.message);
+    }
+  };
 
-for (const jel of ['SIGTERM', 'SIGINT']) {
-  process.on(jel, () => szerver.close(() => process.exit(0)));
+  setTimeout(kor, 10_000); // az induláskor egyszer, miután a hálózat felállt
+  setInterval(kor, ELLENORZES_PERC * 60_000);
+
+  console.log(
+    '[ertesites] forrás: ' + FORRAS + ', ellenőrzés ' + ELLENORZES_PERC + ' percenként',
+  );
+  console.log('[ertesites] adatbázis: ' + path.join(ADAT_MAPPA, 'ertesites.sqlite'));
 }

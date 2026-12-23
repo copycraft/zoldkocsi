@@ -15,8 +15,7 @@
 /** A küldő nyilvános kulcsa. Nem titok: ez azonosítja a Zöldkocsit a push-szolgáltató felé. */
 const VAPID = 'BFuxXbq4g7hv-Iwk75Zm_frG0NtBh3N1f0E7fJPi58eON1dMAyVBHfG1UVYoqwHVi4PZHkDkIAJldddirN4P27A';
 
-/** Az értesítésküldő. Külön fut, mert a lap statikus, és a gép alhat. */
-const KULDO = 'https://zoldkocsi-ertesites.vastagkoppany.workers.dev';
+
 ---
 
 <div class="mt-4 flex max-w-[30ch] flex-col items-start gap-2.5" data-ert hidden>
@@ -51,7 +50,7 @@ const KULDO = 'https://zoldkocsi-ertesites.vastagkoppany.workers.dev';
   </button>
 </div>
 
-<script is:inline define:vars={{ VAPID, KULDO }}>
+<script is:inline define:vars={{ VAPID }}>
   (() => {
     if (window.__zkErtesites) return;
     window.__zkErtesites = true;
@@ -161,7 +160,7 @@ const KULDO = 'https://zoldkocsi-ertesites.vastagkoppany.workers.dev';
             applicationServerKey: kulcsBajtok(VAPID),
           }));
 
-        const valasz = await fetch(KULDO + '/feliratkozas', {
+        const valasz = await fetch('/feliratkozas', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(feliratkozva.toJSON()),
@@ -187,7 +186,7 @@ const KULDO = 'https://zoldkocsi-ertesites.vastagkoppany.workers.dev';
       await feliratkozva.unsubscribe();
 
       try {
-        await fetch(KULDO + '/leiratkozas', {
+        await fetch('/leiratkozas', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ endpoint: cim }),

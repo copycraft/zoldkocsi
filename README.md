@@ -25,7 +25,7 @@ Szeged, otthoni gép (privát, nyitott port nélkül)          Nyilvános
                     │  git-ből épít: astro build     │
                     │       ↓ sharp: AVIF/WebP       │
                     │  dist/ → saját kiszolgáló  ──────▶  zoldkocsi.hu
-                    │  értesítésküldő (push/)        │   (Cloudflare Tunnel)
+                    │  + értesítésküldő, egy folyamat │   (Cloudflare Tunnel)
                     └────────────────────────────────┘
 ```
 
@@ -35,8 +35,8 @@ Szeged, otthoni gép (privát, nyitott port nélkül)          Nyilvános
 | `src/content/` | A cikkek Markdownban — ezt írja a CMS | verziózva gitben |
 | `cms/` | Payload 3 szerkesztőfelület | a szegedi gépen |
 | `infra/` | Docker Compose, tunnel, mentés | a szegedi gépen |
-| `server/` | A kész oldal kiszolgálója (`_headers`-rel együtt) | Threedify-konténer |
-| `push/` | Az értesítésküldő | Threedify-konténer |
+| `server/` | A kész oldal kiszolgálója + az értesítésküldő | Threedify-konténer |
+| `push/` | A RÉGI Cloudflare Worker — átállás után törlendő | Cloudflare |
 | `dist/` | A kész statikus oldal | a szerver építi, nem töltjük fel |
 
 Miért így: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -106,17 +106,39 @@ npm run dev            # http://localhost:3001/admin
 belül észreveszi, és a saját konténerében újraépíti. Nincs feltöltés, nincs
 deploy-parancs — a `wrangler` ehhez már nem kell.
 
-Két külön app épül ugyanebből a repóból:
+**Egyetlen app** épül a repóból:
 
-| App | Mit telepíts a Threedify Deploy mezőjébe | Mi lesz belőle |
-| --- | --- | --- |
-| a lap | `https://github.com/copycraft/zoldkocsi` | `npm run build`, majd `npm start` |
-| értesítésküldő | `…/zoldkocsi/tree/main/push` | `npm start` |
+```
+https://github.com/copycraft/zoldkocsi
+```
 
-**Az értesítésküldőnek tartós tároló kell** (Persistent Storage, `/data`).
-A konténer fájlrendszere minden újratelepítéskor elvész, a feliratkozásoknak
-viszont túl kell élniük. A szükséges beállítások nevei a `push/.env.example`
-fájlban vannak — a titkos VAPID-kulcsot a Threedify felületén kell megadni.
+A Threedify lefuttatja a `npm run build`-et, majd a `npm start`-ot. Egy
+folyamat indul, ami két dolgot csinál: kiszolgálja a lapot, és kezeli az
+értesítéseket.
+
+**Tartós tároló kell hozzá** (Persistent Storage, `/data`). A konténer
+fájlrendszere minden újratelepítéskor elvész, a feliratkozásoknak viszont túl
+kell élniük. A beállítások nevei a `.env.example` fájlban vannak — a titkos
+VAPID-kulcsot a Threedify felületén kell megadni. Enélkül a lap teljesen
+működik, csak értesítést nem küld, és ezt a naplóban jelzi is.
+
+### Miért egy folyamat, és nem kettő
+
+Mert ha az értesítés külön app lenne, **saját publikus címet** kapna, és a
+böngésző onnan már más eredetről kérné. Abból CORS lesz, abból pedig az a
+fajta hiba, ami némán bukik: a feliratkozás nem történik meg, hibaüzenet
+nélkül. Egy folyamatban ez a kérdés fel sem merül — a `/feliratkozas` ugyanott
+van, ahol a cikk.
+
+Amit a szétválasztás adna — hogy a cikkpublikálás ne indítsa újra az
+értesítőt —, az itt keveset ér: egy tízpercenként ébredő pollerről van szó,
+az állapota SQLite-ban van, egy újraindítás nem számít neki.
+
+| Fájl | Mi ez |
+| --- | --- |
+| `server/index.mjs` | a két rész összekötése, a HTTP-szerver |
+| `server/statikus.mjs` | a lap kiszolgálása a `_headers` szabályaival |
+| `server/ertesites.mjs` | feliratkozások, időzítő, push-küldés |
 
 ### Miért van saját kiszolgáló a `server/` alatt
 
