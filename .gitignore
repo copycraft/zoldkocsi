@@ -13,9 +13,21 @@ cms/src/payload-types.ts
 infra/.env
 infra/backups/
 
-# Uploads are content, not code — they live in backups, not in git.
-src/assets/uploads/*
-!src/assets/uploads/.gitkeep
+# A feltöltött képek IGENIS a gitbe mennek.
+#
+# Korábban nem: "content, not code", és mentésben éltek. Ez addig működött,
+# amíg a buildelés is ezen a gépen futott. A lapot viszont a Threedify építi,
+# a GitHubról — és a borítókép sémája `image()`, amit az Astro build időben
+# old fel. Kép nélkül a build nem hiányos lesz, hanem elhasal:
+#
+#   [ImageNotFound] Could not find requested image
+#   `../../assets/uploads/20260913_182431.jpg`. Does it exist?
+#
+# (Kimérve: a mappa félretolásával a build 127-tel állt le.)
+#
+# Cserébe a repó nő. A képek 1–3 MB körüliek, ez vállalható; a videók
+# viszont 24 MB-ig mehetnek — ha sok lesz belőlük, azokat érdemes lesz
+# kivinni a gitből egy közös tárolóra.
 
 # TypeScript inkrementális build cache — gépenként változik
 *.tsbuildinfo

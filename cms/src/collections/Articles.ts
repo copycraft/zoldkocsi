@@ -16,7 +16,12 @@ export const Articles: CollectionConfig = {
   hooks: {
     beforeValidate: [fillSlug, fillReadingMinutes],
     afterChange: [
-      async ({ doc, req }) => {
+      async ({ doc, req, context }) => {
+        // Importáláskor NE írjuk vissza a fájlt, amiből éppen olvasunk.
+        // A körbeírás nem veszteségmentes: a Payload a feltöltéseket tisztított
+        // néven másolja le, és a frontmatterbe új updatedAt kerülne — vagyis
+        // minden import átnevezné a képeket és meghamisítaná a dátumokat.
+        if (context?.importBol) return;
         if (doc._status !== 'published') return;
         // `req` must be passed: without it the lookup runs outside the current
         // transaction and cannot see the row that is being created.

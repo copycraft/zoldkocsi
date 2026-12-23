@@ -21,7 +21,9 @@ export const Tests: CollectionConfig = {
   hooks: {
     beforeValidate: [fillSlug, fillReadingMinutes],
     afterChange: [
-      async ({ doc, req }) => {
+      async ({ doc, req, context }) => {
+        // Lásd Articles.ts: importáláskor nem írunk vissza.
+        if (context?.importBol) return;
         if (doc._status !== 'published') return;
         // `req` must be passed: without it the lookup runs outside the current
         // transaction and cannot see the row that is being created.

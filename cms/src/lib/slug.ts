@@ -30,3 +30,24 @@ export function readingMinutes(markdown: string): number {
     .filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+/**
+ * A feltöltött fájlnév tisztítása: ékezet, szóköz és zárójel nélkül.
+ *
+ *   "Kepernyokep 2026-09-14 163433.png" -> "kepernyokep-2026-09-14-163433.png"
+ *
+ * A szóközös fájlnévre a Markdownban szögletes zárójel kellene
+ * ![alt](<fajl nev.png>), az ékezetes pedig URL-kódolva jelenik meg a
+ * linkekben. Egyik sem olyasmi, amivel egy szerkesztőnek foglalkoznia kell.
+ *
+ * EGY helyen él, mert két oldalról is kell: a feltöltés ezen a néven menti a
+ * fájlt, a behozatal pedig ezen a néven keresi meg. Amikor a kettő eltért, a
+ * keresés sosem talált, és minden importálás új másolatot készített
+ * (-1, -2, …) — a cikkek pedig a másolatokra mutattak tovább.
+ */
+export function cleanFilename(name: string): string {
+  const dot = name.lastIndexOf('.');
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const ext = dot > 0 ? name.slice(dot).toLowerCase() : '';
+  return (slugify(base) || 'fajl') + ext;
+}

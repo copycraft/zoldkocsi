@@ -17,14 +17,15 @@
 process.loadEnvFile('.env');
 
 const path = await import('node:path');
-const { readdir, readFile } = await import('node:fs/promises');
+const { readdir, readFile, copyFile, mkdtemp, rm } = await import('node:fs/promises');
+const { tmpdir } = await import('node:os');
 const { load } = await import('js-yaml');
 const { getPayload } = await import('payload');
 const { default: config } = await import('../payload.config.js');
 
 const force = process.argv.includes('--force');
 
-const ASTRO_ROOT = path.resolve(process.cwd(), process.env.ASTRO_ROOT ?? '..');
+const { ASTRO_ROOT } = await import('../lib/utak.js');
 const CONTENT = {
   tests: path.join(ASTRO_ROOT, 'src/content/tests'),
   articles: path.join(ASTRO_ROOT, 'src/content/articles'),
@@ -49,6 +50,18 @@ const payload = await getPayload({ config });
 /** Reuse a media doc when the same file was already uploaded. */
 const mediaCache = new Map<string, number | string>();
 
+/**
+ * Media-rekord a már lemezen lévő fájlhoz, MÁSOLAT KÉSZÍTÉSE NÉLKÜL.
+ *
+ * A csapda: a behozatal ugyanabból a mappából olvas, ahová a Payload ír.
+ * Ha egyszerűen átadnánk neki az útvonalat, a fájlt önmagára másolná — a
+ * Payload pedig, hogy ne írja felül, „-1"-et tenne a név végére. Minden
+ * futásnál újabb másolat keletkezne, a cikkek viszont az eredetire mutatnak
+ * tovább: kettévált tartalom, duplázódó lemezhasználat.
+ *
+ * Ezért a fájlt előbb félretesszük a mappán kívülre, és onnan adjuk át. A
+ * Payload így pontosan ugyanazt a nevet írja vissza, egyetlen példányban.
+ */
 async function ensureMedia(absPath: string, alt: string, credit?: string) {
   const base = path.basename(absPath);
   if (mediaCache.has(base)) return mediaCache.get(base)!;
@@ -66,12 +79,29 @@ async function ensureMedia(absPath: string, alt: string, credit?: string) {
     return id;
   }
 
-  const created = await payload.create({
-    collection: 'media',
-    data: { alt, credit },
-    filePath: absPath,
-    overrideAccess: true,
-  });
+  const temp = path.join(await mkdtemp(path.join(tmpdir(), 'zk-import-')), base);
+  await copyFile(absPath, temp);
+
+  let created;
+  try {
+    await rm(absPath, { force: true });
+    created = await payload.create({
+      collection: 'media',
+      data: { alt, credit },
+      filePath: temp,
+      overrideAccess: true,
+      // A fájlnevet NE tisztítsa meg: a cikkek pontosan erre hivatkoznak.
+      context: { importBol: true },
+    });
+  } catch (hiba) {
+    // Ha bármi elhasalt, a félretett példányt visszatesszük — a behozatal
+    // nem veszíthet el képet.
+    await copyFile(temp, absPath).catch(() => {});
+    throw hiba;
+  } finally {
+    await rm(path.dirname(temp), { recursive: true, force: true }).catch(() => {});
+  }
+
   mediaCache.set(base, created.id);
   return created.id;
 }
@@ -161,10 +191,16 @@ for (const kind of ['tests', 'articles'] as Kind[]) {
           id: existing.id,
           data: doc as any,
           overrideAccess: true,
+          context: { importBol: true },
         });
         console.log('FRISSÍTVE ' + kind + '/' + slug);
       } else {
-        await payload.create({ collection: kind, data: doc as any, overrideAccess: true });
+        await payload.create({
+          collection: kind,
+          data: doc as any,
+          overrideAccess: true,
+          context: { importBol: true },
+        });
         console.log('LÉTREHOZVA ' + kind + '/' + slug);
       }
       created++;

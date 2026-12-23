@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { slugify } from '../lib/slug';
+import { cleanFilename } from '../lib/slug';
 import { KEPEK_DIR } from '../lib/utak';
 
 /**
@@ -11,22 +11,6 @@ import { KEPEK_DIR } from '../lib/utak';
  * A pontos hely a tartalom gyokeretol fugg (lasd lib/utak.ts): a konteneren
  * ez a tartos tarolon levo klon, nem a futtatokonyvtar.
  */
-
-/**
- * A feltoltott fajlnev tisztitasa: ekezet, szokoz es zarojel nelkul.
- *
- * "Kepernyokep 2026-09-14 163433.png" -> "kepernyokep-2026-09-14-163433.png"
- *
- * A szokozos fajlnevre a Markdownban szogletes zarojel kellene
- * ![alt](<fajl nev.png>), az ekezetes pedig URL-kodolva jelenik meg a
- * linkekben. Egyik sem olyasmi, amivel egy szerkesztonek foglalkoznia kell.
- */
-function cleanFilename(name: string): string {
-  const dot = name.lastIndexOf('.');
-  const base = dot > 0 ? name.slice(0, dot) : name;
-  const ext = dot > 0 ? name.slice(dot).toLowerCase() : '';
-  return (slugify(base) || 'kep') + ext;
-}
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -41,9 +25,15 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeOperation: [
       ({ req, operation }) => {
-        if ((operation === 'create' || operation === 'update') && req.file) {
-          req.file.name = cleanFilename(req.file.name);
-        }
+        if (operation !== 'create' && operation !== 'update') return;
+        if (!req.file) return;
+
+        // Behozatalkor NEM nevezünk át. A fájl már a lemezen van, és a cikkek
+        // pontosan azon a néven hivatkoznak rá — egy átnevezéstől a build
+        // „Could not find requested image" hibával állna meg.
+        if (req.context?.importBol) return;
+
+        req.file.name = cleanFilename(req.file.name);
       },
     ],
   },

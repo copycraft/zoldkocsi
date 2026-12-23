@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { slugify } from '../lib/slug';
+import { cleanFilename } from '../lib/slug';
 import { VIDEOK_DIR } from '../lib/utak';
 
 /**
@@ -23,13 +23,6 @@ import { VIDEOK_DIR } from '../lib/utak';
  * a MAX_VIDEO_MB környezeti változóval.
  */
 const MAX_BAJT = (Number(process.env.MAX_VIDEO_MB) || 24) * 1024 * 1024;
-
-function cleanFilename(name: string): string {
-  const dot = name.lastIndexOf('.');
-  const base = dot > 0 ? name.slice(0, dot) : name;
-  const ext = dot > 0 ? name.slice(dot).toLowerCase() : '';
-  return (slugify(base) || 'video') + ext;
-}
 
 export const Videok: CollectionConfig = {
   slug: 'videok',
