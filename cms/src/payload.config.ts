@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildConfig } from 'payload';
-import { postgresAdapter } from '@payloadcms/db-postgres';
+import { sqliteAdapter } from '@payloadcms/db-sqlite';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { hu } from '@payloadcms/translations/languages/hu';
 
@@ -38,8 +38,23 @@ export default buildConfig({
   // article bodies are Markdown in a code field, so the content stays portable.
   editor: lexicalEditor({}),
 
-  db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URI },
+  /**
+   * SQLite, egyetlen fájlban.
+   *
+   * Korábban Postgres volt, külön konténerben. Egy szerkesztőhöz az sok:
+   * az egyidejű írás nem kérdés, a mentés viszont így egy fájlmásolás, és a
+   * publikálási láncból kiesik a „előbb indítsd el az adatbázist" lépés.
+   *
+   * A fájl a tartós tárolón él (ADAT_MAPPA, a konténerben /data). Ha ez
+   * hiányozna, a konténer minden újratelepítéskor üres adatbázissal jönne
+   * fel — ezért nem alapértelmezés a futtatókönyvtár.
+   */
+  db: sqliteAdapter({
+    client: {
+      url: 'file:' + path.join(process.env.ADAT_MAPPA ?? './adat', 'zoldkocsi.sqlite'),
+    },
+    // A sémát a Payload hozza létre induláskor; külön migrációs lépés nélkül.
+    push: true,
   }),
 
   secret: process.env.PAYLOAD_SECRET || '',

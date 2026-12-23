@@ -1,4 +1,5 @@
 import { mkdir, writeFile, rm } from 'node:fs/promises';
+import { ASTRO_ROOT } from './utak';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 
@@ -12,7 +13,6 @@ import { spawn } from 'node:child_process';
  *   - no network hop, no auth token, no cache invalidation between CMS and build
  */
 
-const ASTRO_ROOT = path.resolve(process.cwd(), process.env.ASTRO_ROOT ?? '..');
 
 const DIRS = {
   test: path.join(ASTRO_ROOT, 'src/content/tests'),

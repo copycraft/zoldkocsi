@@ -1,9 +1,6 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { CollectionConfig } from 'payload';
 import { slugify } from '../lib/slug';
-
-const dirname = path.dirname(fileURLToPath(import.meta.url));
+import { VIDEOK_DIR } from '../lib/utak';
 
 /**
  * A videók NEM oda mennek, ahova a képek.
@@ -13,15 +10,19 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
  * nem is kell: a videót változatlanul kell kiszolgálni. Ezért a public/video
  * alá kerül, ahonnan a build szó szerint másolja át.
  */
-const VIDEO_DIR = path.resolve(dirname, '../../../public/video');
 
 /**
- * A Cloudflare Pages egyetlen fájlra 25 MiB-ot enged. Ennél nagyobb videót
- * nem lehet kitenni — a feltöltés sikerülne, a deploy hasalna el.
+ * Mekkora videót engedünk.
  *
- * Nem a határon állunk meg: a maradék a biztonsági sáv.
+ * Amíg a lapot a Cloudflare Pages szolgálja ki, ez kemény korlát: a Pages
+ * egyetlen fájlra 25 MiB-ot enged, és egy nagyobb videónál a feltöltés még
+ * sikerülne, de a kitevés hasalna el — videóstul.
+ *
+ * A saját kiszolgálón (server/) ez a korlát megszűnik, ott csak a lemez és a
+ * feltöltés ideje számít. Ezért állítható: az átállás után fel lehet vinni,
+ * a MAX_VIDEO_MB környezeti változóval.
  */
-const MAX_BAJT = 24 * 1024 * 1024;
+const MAX_BAJT = (Number(process.env.MAX_VIDEO_MB) || 24) * 1024 * 1024;
 
 function cleanFilename(name: string): string {
   const dot = name.lastIndexOf('.');
@@ -34,7 +35,7 @@ export const Videok: CollectionConfig = {
   slug: 'videok',
   labels: { singular: 'Videó', plural: 'Videók' },
   upload: {
-    staticDir: VIDEO_DIR,
+    staticDir: VIDEOK_DIR,
     mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime'],
     // Nincs imageSizes és nincs adminThumbnail: a sharp videóval nem tud
     // mit kezdeni, és nem is próbálkozik vele.
@@ -46,9 +47,9 @@ export const Videok: CollectionConfig = {
 
         if (req.file.size > MAX_BAJT) {
           const meret = Math.round((req.file.size / 1024 / 1024) * 10) / 10;
+          const hatar = Math.round(MAX_BAJT / 1024 / 1024);
           throw new Error(
-            `Ez a videó ${meret} MB, a határ 24 MB. A Cloudflare egyetlen fájlra ` +
-              '25 MiB-ot enged, ennél nagyobbat nem tudna kiszolgálni. ' +
+            `Ez a videó ${meret} MB, a határ ${hatar} MB. ` +
               'Vágd rövidebbre, vagy tömörítsd kisebbre.',
           );
         }

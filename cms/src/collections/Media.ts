@@ -1,20 +1,16 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { CollectionConfig } from 'payload';
 import { slugify } from '../lib/slug';
-
-const dirname = path.dirname(fileURLToPath(import.meta.url));
+import { KEPEK_DIR } from '../lib/utak';
 
 /**
- * Uploads land in the Astro project's src/assets/uploads, so astro:assets
- * processes the ORIGINAL at build time (AVIF/WebP variants, intrinsic size,
- * hashed filenames). Payload keeps no derivatives of its own: the build owns
- * image transformation, one pipeline.
+ * A feltoltott kepek az Astro projekt src/assets/uploads mappajaba kerulnek,
+ * hogy az astro:assets a buildeleskor az EREDETIT dolgozza fel (AVIF/WebP
+ * valtozatok, meret, hashelt fajlnev). A Payload nem tart sajat szarmazekot:
+ * a kepatalakitas a buildele, egyetlen lancban.
  *
- * staticDir is resolved relative to the CONFIG FILE, not the cwd — so this is
- * computed absolutely to avoid landing inside cms/src/.
+ * A pontos hely a tartalom gyokeretol fugg (lasd lib/utak.ts): a konteneren
+ * ez a tartos tarolon levo klon, nem a futtatokonyvtar.
  */
-const UPLOAD_DIR = path.resolve(dirname, '../../../src/assets/uploads');
 
 /**
  * A feltoltott fajlnev tisztitasa: ekezet, szokoz es zarojel nelkul.
@@ -36,7 +32,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Kép', plural: 'Képek' },
   upload: {
-    staticDir: UPLOAD_DIR,
+    staticDir: KEPEK_DIR,
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     // One small preview for the admin list only; never shipped to readers.
     imageSizes: [{ name: 'admin', width: 640, height: 400, position: 'centre' }],

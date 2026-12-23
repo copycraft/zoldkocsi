@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
-    "start": "next start --port 3001",
+    "start": "node scripts/bootstrap.mjs && next start -H 0.0.0.0",
     "export": "tsx src/scripts/export-content.ts",
     "generate:types": "payload generate:types",
     "migrate": "payload migrate",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.40.0",
+    "@payloadcms/db-sqlite": "^3.89.0",
     "@payloadcms/next": "^3.40.0",
     "@payloadcms/richtext-lexical": "^3.40.0",
     "@payloadcms/ui": "^3.40.0",
@@ -33,5 +34,8 @@
     "@types/react-dom": "^19.0.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
