@@ -1,66 +1,38 @@
 @echo off
+setlocal enabledelayedexpansion
 rem ---------------------------------------------------------------------------
-rem  Elinditja a szerkesztoseget a sajat gepen, es megnyitja a bongeszoben.
-rem  Ekezet nelkul irva: a parancssor alapertelmezett kodlapja osszetorne oket.
+rem  Elinditja a szerkesztot ezen a gepen, es megnyitja a bongeszoben.
+rem
+rem  A Docker mar NEM kell hozza. Az adatbazis egyetlen SQLite-fajl a
+rem  cms\adat mappaban; korabban ehhez egy kulon Postgres-kontenert kellett
+rem  elinditani es megvarni, amig fogad kapcsolatot. Egy szerkesztohoz az
+rem  folosleges volt.
+rem
+rem  Az oldal a neten ettol fuggetlenul megy: azt a Threadripper szolgalja ki.
+rem  Ez a szerkeszto csak az IRASHOZ kell.
 rem ---------------------------------------------------------------------------
 title Zoldkocsi - inditas
-setlocal enabledelayedexpansion
 set "PROJ=C:\Users\vasta\Documents\PROJECTS\zoldkocsi"
-set "REBUILT="
+rem A szerkeszto helyben a 3001-en fut. A konteneren a Threedify adja a PORT-ot.
+set PORT=3001
+
+cd /d "%PROJ%"
 
 echo.
 echo   ZOLDKOCSI - inditas
 echo.
 
-docker version >nul 2>&1
-if errorlevel 1 (
-  echo   [HIBA] A Docker Desktop nem fut.
-  echo          Inditsd el, varj amig kesz, majd probald ujra.
-  echo.
-  pause
-  exit /b 1
-)
-
-echo   1/3  adatbazis
-docker start zoldkocsi-postgres >nul 2>&1
-if errorlevel 1 (
-  echo        elso inditas, letrehozom a konteneret...
-  docker run -d --name zoldkocsi-postgres -e POSTGRES_USER=zoldkocsi -e POSTGRES_PASSWORD=localdev -e POSTGRES_DB=zoldkocsi -p 127.0.0.1:5433:5432 postgres:17-alpine >nul
-  if errorlevel 1 (
-    echo   [HIBA] Az adatbazis nem indult el.
-    pause
-    exit /b 1
-  )
-)
-
-rem A Postgres par masodpercig meg nem fogad kapcsolatot. Ha a szerkesztot
-rem elobb inditanank, nem talalna az adatbazist es 500-at adna.
-set /a DBTRY=0
-:dbwait
-docker exec zoldkocsi-postgres pg_isready -U zoldkocsi -d zoldkocsi >nul 2>&1
-if not errorlevel 1 goto dbready
-set /a DBTRY+=1
-if !DBTRY! geq 20 (
-  echo   [HIBA] Az adatbazis nem valaszolt 40 masodperc alatt.
-  pause
-  exit /b 1
-)
-ping -n 3 127.0.0.1 >nul 2>&1
-goto dbwait
-:dbready
-echo        kesz
-
 if not exist "%PROJ%\cms\.next" (
-  echo   2/3  szerkeszto epitese ^(elso alkalommal par perc^)
+  echo   1/2  szerkeszto epitese ^(elso alkalommal par perc^)
   pushd "%PROJ%\cms"
   call npm run build
   popd
 ) else (
-  echo   2/3  szerkeszto mar fel van epitve
+  echo   1/2  szerkeszto mar fel van epitve
 )
 
 :launch
-echo   3/3  szerkeszto inditasa
+echo   2/2  szerkeszto inditasa
 start "Zoldkocsi CMS" /min cmd /c "cd /d %PROJ%\cms && npm run start"
 
 echo.

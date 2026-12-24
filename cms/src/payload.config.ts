@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildConfig } from 'payload';
@@ -15,6 +16,22 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Üres string is számítson hiányzónak, ne "" hostnévnek. */
 const SERVER_URL = process.env.PAYLOAD_PUBLIC_SERVER_URL || undefined;
+
+/**
+ * Az adatbázis fájlja.
+ *
+ * Két dolgot kell itt elintézni, és mindkettő csak futtatva derült ki:
+ *
+ * 1. A mappát MAGUNKNAK kell létrehozni. Ha nincs meg, az SQLite egy
+ *    beszédtelen 14-es hibával áll meg ("unable to open database file").
+ * 2. A file: URL-ben a Windows visszaperjele nem jó, ezért előreperjelre
+ *    cseréljük — és abszolút útvonalat adunk, hogy ne a futtatókönyvtártól
+ *    függjön, hova kerül az adatbázis.
+ */
+const ADAT_MAPPA = path.resolve(process.env.ADAT_MAPPA || './adat');
+fs.mkdirSync(ADAT_MAPPA, { recursive: true });
+
+const ADATBAZIS = 'file:' + path.join(ADAT_MAPPA, 'zoldkocsi.sqlite').replace(/\\/g, '/');
 
 export default buildConfig({
   // Üresen hagyva a Payload relatív URL-eket használ, és az admin bármelyik
@@ -51,7 +68,7 @@ export default buildConfig({
    */
   db: sqliteAdapter({
     client: {
-      url: 'file:' + path.join(process.env.ADAT_MAPPA || './adat', 'zoldkocsi.sqlite'),
+      url: ADATBAZIS,
     },
     // A sémát a Payload hozza létre induláskor; külön migrációs lépés nélkül.
     push: true,

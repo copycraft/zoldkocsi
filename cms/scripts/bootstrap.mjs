@@ -19,6 +19,14 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+// A saját gépen a beállítások a .env-ben vannak; a konténerben a Threedify
+// adja őket környezeti változóként, és ott nincs ilyen fájl. Mindkettő rendben.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  /* nincs .env — a környezeti változókból dolgozunk */
+}
+
 const futtat = promisify(execFile);
 
 const ADAT_MAPPA = process.env.ADAT_MAPPA || './adat';
@@ -38,22 +46,23 @@ async function git(args, cwd) {
 async function fo() {
   await mkdir(ADAT_MAPPA, { recursive: true });
 
+  // A tartalom helye már egy git-munkapéldány? Akkor nincs mit klónozni.
+  // Ez a normális eset, amikor a szerkesztő a saját gépen fut: ott az
+  // ASTRO_ROOT maga a repó. Klónozni csak konténerben kell, ahol a kód
+  // cserélhető munkapéldányból jön, és a tartalomnak külön hely kell.
+  if (existsSync(path.join(KLON, '.git'))) {
+    log('a tartalom helye már git-munkapéldány: ' + KLON);
+    return;
+  }
+
   if (!REPO) {
-    log('nincs TARTALOM_REPO — a klónozást kihagyom.');
+    log('nincs TARTALOM_REPO, és a(z) ' + KLON + ' nem git-munkapéldány.');
     log('A szerkesztő elindul, de publikálni nem fog tudni. Lásd .env.example.');
     return;
   }
 
-  if (!existsSync(path.join(KLON, '.git'))) {
-    log('klónozás: ' + REPO.replace(/\/\/[^@]*@/, '//<rejtve>@') + ' -> ' + KLON);
-    await futtat('git', ['clone', '--branch', AG, REPO, KLON], { maxBuffer: 10 * 1024 * 1024 });
-  } else {
-    // Frissítés: a lap buildje úgyis a gitből dolgozik, itt csak azért
-    // húzunk, hogy a következő publikálás ne ütközzön egy régi állapottal.
-    log('meglévő klón frissítése: ' + KLON);
-    await git(['fetch', 'origin', AG], KLON);
-    await git(['reset', '--hard', 'origin/' + AG], KLON);
-  }
+  log('klónozás: ' + REPO.replace(/\/\/[^@]*@/, '//<rejtve>@') + ' -> ' + KLON);
+  await futtat('git', ['clone', '--branch', AG, REPO, KLON], { maxBuffer: 10 * 1024 * 1024 });
 
   // A commitokhoz kell szerző; enélkül a git megtagadja a commitot.
   await git(['config', 'user.name', process.env.GIT_NEV || 'Zoldkocsi szerkeszto'], KLON);

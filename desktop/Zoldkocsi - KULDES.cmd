@@ -22,9 +22,6 @@ echo.
 echo   ZOLDKOCSI - kuldes a netre
 echo.
 
-rem Az exporthoz kell az adatbazis; ha nem fut, elinditjuk.
-docker start zoldkocsi-postgres >nul 2>&1
-
 echo   1/3  tartalom kiirasa az adatbazisbol
 pushd "%PROJ%\cms"
 call npm run export
