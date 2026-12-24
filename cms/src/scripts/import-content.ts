@@ -98,9 +98,19 @@ async function ensureMedia(absPath: string, alt: string, credit?: string) {
     // nem veszíthet el képet.
     await copyFile(temp, absPath).catch(() => {});
     throw hiba;
-  } finally {
-    await rm(path.dirname(temp), { recursive: true, force: true }).catch(() => {});
   }
+
+  // Az EREDETI bájtokat tesszük vissza a Payload által írt fájl helyére.
+  //
+  // A Payload a feltöltést a sharpon vezeti át, és a webp-et újra is kódolja:
+  // méréssel 167 656 bájtból 164 452 lett, vagyis veszteséges újratömörítés
+  // történt egy olyan képen, amihez senki nem akart hozzányúlni. A behozatal
+  // dolga a nyilvántartás felépítése, nem a képek átdolgozása.
+  //
+  // A kicsinyített változat (-640x400) marad, amit a Payload gyártott: az
+  // csak az admin listájának kell.
+  await copyFile(temp, absPath);
+  await rm(path.dirname(temp), { recursive: true, force: true }).catch(() => {});
 
   mediaCache.set(base, created.id);
   return created.id;

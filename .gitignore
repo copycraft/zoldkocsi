@@ -34,3 +34,13 @@ infra/backups/
 
 # Megosztokepek: a buildeles generalja a tartalombol
 public/og/
+
+# A szerkesztő adatbázisa. Helyi állapot: a Markdown a forrás, ez abból áll
+# elő (cms: npm run import). Ha bekerülne a gitbe, minden mentésnél ütközne,
+# és két igazság lenne a tartalomról.
+cms/adat/
+
+# A Payload admin-bélyegképei (Media.imageSizes: 640x400). Származékok: a
+# behozatal minden futásnál újragyártja őket, és a lap nem használja — csak
+# az admin listája. Követve minden importnál értelmetlen diffet okoznának.
+src/assets/uploads/*-640x400.*
