@@ -19,10 +19,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const FORRAS = process.env.FORRAS ?? process.env.SITE_URL ?? 'https://zoldkocsi.hu';
-const VAPID_PUBLIC = process.env.VAPID_PUBLIC ?? '';
-const VAPID_PRIVATE_JWK = process.env.VAPID_PRIVATE_JWK ?? '';
-const VAPID_SUBJECT = process.env.VAPID_SUBJECT ?? 'mailto:info@zoldkocsi.hu';
+const FORRAS = process.env.FORRAS || process.env.SITE_URL || 'https://zoldkocsi.hu';
+const VAPID_PUBLIC = process.env.VAPID_PUBLIC || '';
+const VAPID_PRIVATE_JWK = process.env.VAPID_PRIVATE_JWK || '';
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:info@zoldkocsi.hu';
 
 /**
  * Az adatbázis helye.
@@ -31,7 +31,7 @@ const VAPID_SUBJECT = process.env.VAPID_SUBJECT ?? 'mailto:info@zoldkocsi.hu';
  * viszont túl kell élniük. Ezért kell hozzá tartós tároló (Persistent Storage)
  * a Threedify-ban, alapértelmezés szerint /data alá csatolva.
  */
-const ADAT_MAPPA = process.env.ADAT_MAPPA ?? '/data';
+const ADAT_MAPPA = process.env.ADAT_MAPPA || '/data';
 const ELLENORZES_PERC = Number(process.env.ELLENORZES_PERC) || 10;
 
 /* ------------------------------------------------------------ adatbázis */

@@ -27,7 +27,7 @@ import { keszit } from './statikus.mjs';
 const GYOKER = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '..',
-  process.env.DIST_DIR ?? 'dist',
+  process.env.DIST_DIR || 'dist',
 );
 
 const PORT = Number(process.env.PORT) || 3000;

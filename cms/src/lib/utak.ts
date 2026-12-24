@@ -10,7 +10,7 @@ import path from 'node:path';
  *
  * A gépen fejlesztve az alapértelmezés a repó gyökere, egy szinttel feljebb.
  */
-export const ASTRO_ROOT = path.resolve(process.cwd(), process.env.ASTRO_ROOT ?? '..');
+export const ASTRO_ROOT = path.resolve(process.cwd(), process.env.ASTRO_ROOT || '..');
 
 /** A feltöltött képek: innen dolgozik az astro:assets a buildeléskor. */
 export const KEPEK_DIR = path.join(ASTRO_ROOT, 'src/assets/uploads');

@@ -51,7 +51,7 @@ export default buildConfig({
    */
   db: sqliteAdapter({
     client: {
-      url: 'file:' + path.join(process.env.ADAT_MAPPA ?? './adat', 'zoldkocsi.sqlite'),
+      url: 'file:' + path.join(process.env.ADAT_MAPPA || './adat', 'zoldkocsi.sqlite'),
     },
     // A sémát a Payload hozza létre induláskor; külön migrációs lépés nélkül.
     push: true,

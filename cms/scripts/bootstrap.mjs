@@ -21,12 +21,12 @@ import { promisify } from 'node:util';
 
 const futtat = promisify(execFile);
 
-const ADAT_MAPPA = process.env.ADAT_MAPPA ?? './adat';
-const REPO = process.env.TARTALOM_REPO ?? '';
-const AG = process.env.TARTALOM_AG ?? 'main';
+const ADAT_MAPPA = process.env.ADAT_MAPPA || './adat';
+const REPO = process.env.TARTALOM_REPO || '';
+const AG = process.env.TARTALOM_AG || 'main';
 
 /** Ide klónozunk; a payload.config.ts és a lib/utak.ts is ezt várja. */
-const KLON = process.env.ASTRO_ROOT ?? path.join(ADAT_MAPPA, 'repo');
+const KLON = process.env.ASTRO_ROOT || path.join(ADAT_MAPPA, 'repo');
 
 const log = (s) => console.log('[bootstrap] ' + s);
 
@@ -56,8 +56,8 @@ async function fo() {
   }
 
   // A commitokhoz kell szerző; enélkül a git megtagadja a commitot.
-  await git(['config', 'user.name', process.env.GIT_NEV ?? 'Zoldkocsi szerkeszto'], KLON);
-  await git(['config', 'user.email', process.env.GIT_EMAIL ?? 'szerkeszto@zoldkocsi.hu'], KLON);
+  await git(['config', 'user.name', process.env.GIT_NEV || 'Zoldkocsi szerkeszto'], KLON);
+  await git(['config', 'user.email', process.env.GIT_EMAIL || 'szerkeszto@zoldkocsi.hu'], KLON);
 
   log('kész: ' + (await git(['log', '--oneline', '-1'], KLON)));
 }
